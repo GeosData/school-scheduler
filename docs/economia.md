@@ -1,3 +1,17 @@
+---
+producto: Horarios
+slug: school-scheduler
+estado: gancho
+precio: 0
+moneda: COP
+cobro: gratis
+clientes_pagos: 0
+mrr: 0
+costo_fijo_mes_usd: 1.0
+primer_salto: "10000 usuarios activos (Cloud Run solver)"
+revisado: 2026-12-08
+---
+
 # Economía — Horarios (school-scheduler)
 
 - Estado: funcional como gancho SEO gratis; no es producto de pago
