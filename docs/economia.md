@@ -42,6 +42,20 @@
 - Sin precio no hay punto de equilibrio: su retorno es tráfico hacia otros productos, no ingreso.
 - Clientes y MRR actuales: 0 de pago.
 
+- Lectura: el primer salto de costo aparece con 10.000 usuarios activos (Cloud Run (solver)); sin ingresos no hay margen y el soporte no se estima.
+
+## 7b. Escala
+Los free tiers son de la flota, no del producto: los límites y saltos de plan salen de
+`projects/geosdata/infra/COSTOS-COMPARTIDOS.md` (consultado 2026-12-08). Producto congelado o sin precio: tabla solo de costo, sin ingresos, por usuarios activos al mes. Se calcula solo, con el resto de la flota en su nivel actual.
+
+| Usuarios activos | Consumo mensual | Costo infra/mes (con saltos de plan) | Qué se activa |
+|---|---|---|---|
+| 100 | 2.000 pedidos, 0 correos | USD 0,4 (COP 1.466) | nada (todo dentro del free tier) |
+| 1.000 | 20.000 pedidos, 0 correos | USD 0,4 (COP 1.466) | nada (todo dentro del free tier) |
+| 10.000 | 200.000 pedidos, 0 correos | USD 16,6 (COP 66.259) | Cloud Run (solver) |
+
+- Supuestos: Pages gratis y solver en Cloud Run (recomendado, no desplegado): 2 resoluciones por usuario al mes de 40 vCPU-s y 40 GiB-s cada una. Consumo por usuario activo: 20 pedidos y 0 correos al mes; fijo prorrateado de la flota USD 0,37. Sin ingresos no hay margen ni horas de soporte.
+
 ## 8. Apuesta o corte
 - Métrica: visitas y usos del generador con páginas SEO indexadas; sin umbral de pago.
 - Qué lo convertiría en producto: un comprador institucional con señal de compra (hoy no hay).
