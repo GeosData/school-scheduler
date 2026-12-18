@@ -19,7 +19,7 @@ Dev con recarga: `cd web && npm run dev` (proxy a FastAPI en 8000).
 - `web/` — React + Vite + Zustand + Tailwind (paleta cívica). Configuración editable + generar + horario por grupo/docente + export CSV.
 - `solve.py` / `gen_school.py` — CLI del motor y generador de colegio grande para pruebas de escala.
 
-Motor validado: colegio real (18 grupos, 25 docentes) ÓPTIMO en ~11s. UI probada de punta a punta.
+Motor medido con un colegio generado (18 grupos, 27 docentes, jornada llena): horario válido y sin choques en 17 a 23 s, sin preferencias activas. Detalle en `docs/medicion-2026-12-18.md`. UI probada de punta a punta.
 
 ## Siguiente
 Import Excel de docentes/cargas, ajuste manual del horario, más soft con peso, empaquetado offline (PyInstaller), landing SEO.
