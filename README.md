@@ -17,7 +17,7 @@ Para probar la versión en línea, ejecuta `python -m uvicorn api.main:app --por
 
 ## Piezas
 - `engine.py` — motor OR-Tools CP-SAT (config → horario). Restricciones duras: choques docente/grupo/salón, disponibilidad y tope de horario, intensidad, salón por tipo permitido, bloques que no cruzan descanso. Blandas: no repetir materia el mismo día, minimizar huecos.
-- `api/main.py` — FastAPI: `/api/example`, `/api/solve`, sirve el frontend.
+- `api/main.py` — FastAPI del servicio en línea: `/api/solve` y `/livez`, sin datos guardados. `app.py` — el servidor del descargable (.exe).
 - `web/` — React + Vite + Zustand + Tailwind (paleta cívica). Configuración editable + generar + horario por grupo/docente + export CSV.
 - `solve.py` / `gen_school.py` — CLI del motor y generador de colegio grande para pruebas de escala.
 

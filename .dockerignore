@@ -7,5 +7,3 @@ dist
 *.exe
 .git
 openspec
-*.json
-!example.workspace.json

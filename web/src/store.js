@@ -71,7 +71,7 @@ export const useStore = create((set, get) => ({
     return true;
   },
   saveWorkspace: async () => {
-    if (!get().hydrated || get().storageError) return;
+    if (!get().hydrated) return;
     try {
       const data = get().buildWorkspace();
       if (ONLINE) localStorage.setItem("hs_workspace", JSON.stringify(data));
@@ -79,7 +79,7 @@ export const useStore = create((set, get) => ({
         const r = await fetch("/api/workspace", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
       }
-      set({ lastSaved: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }) });
+      set({ lastSaved: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }), storageError: get().storageError.startsWith("No se pudo guardar") ? "" : get().storageError });
     } catch (e) {
       set({ lastSaved: null, storageError: `No se pudo guardar el proyecto (${e.message}). Guarda una copia y recarga para intentar de nuevo.` });
     }
@@ -90,7 +90,16 @@ export const useStore = create((set, get) => ({
       if (ONLINE) {
         const raw = localStorage.getItem("hs_workspace");
         if (raw === null) return false;
-        data = JSON.parse(raw);
+        try {
+          data = JSON.parse(raw);
+          if (!get().restoreWorkspace(data)) throw new Error("formato de proyecto inválido");
+          return true;
+        } catch (e) {
+          localStorage.setItem("hs_workspace_corrupt", raw);
+          localStorage.removeItem("hs_workspace");
+          set({ storageError: "Tu proyecto guardado en este navegador estaba dañado. Cargamos el ejemplo; la copia dañada quedó guardada aparte." });
+          return false;
+        }
       } else {
         const r = await fetch("/api/workspace");
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -220,7 +229,7 @@ export const useStore = create((set, get) => ({
   },
 
   async solve(timeLimit = 30, _retried = false) {
-    set({ solving: true, error: "" });
+    set({ solving: true, error: "", result: null });
     const cfg = get().buildConfig();
     cfg._timeLimit = timeLimit;
     try {
@@ -267,6 +276,7 @@ export const useStore = create((set, get) => ({
     const cell = chk.cell, teacher = chk.teacher, chosen = chk.roomType;
     const clone = (grid) => grid.map((row) => row.slice());
     const byGroup = { ...res.byGroup };
+    const g = res.byGroup[group];
     byGroup[group] = { ...g, grid: clone(g.grid) };
     byGroup[group].grid[fd][fp] = null;
     byGroup[group].grid[td][tp] = { ...cell, roomType: chosen };

@@ -115,3 +115,22 @@ def test_cors_errors(monkeypatch):
     finally:
         monkeypatch.delenv('CORS_ORIGINS')
         importlib.reload(main)
+
+@pytest.mark.parametrize(('field', 'value'), [
+    ('periodsPerDay', 10**9), ('periodsPerDay', 'incorrecto'),
+    ('days', 'lunes'), ('days', list(range(8))),
+    ('tasks', 'incorrecto'), ('tasks', [{'weekly': 10**9}]),
+    ('tasks', [{'weekly': -1}]), ('tasks', [None]),
+    ('teachers', []), ('teachers', {str(i): {} for i in range(1001)}),
+    ('groups', {}), ('groups', list(range(501))),
+    ('subjects', []), ('subjects', {str(i): {} for i in range(301)}),
+])
+def test_online_limits_and_recovery(client, monkeypatch, field, value):
+    called = []
+    monkeypatch.setattr(main, 'solve', lambda cfg, time_limit: called.append(cfg) or {'status': 'OK'})
+    response = client.post('/api/solve', json={**CFG, field: value})
+    assert response.status_code == 400
+    assert response.json() == {'status': 'ERROR', 'message': 'La configuración supera los límites de la versión en línea (días, horas por día o cargas). Usa el descargable para colegios más grandes.'}
+    assert not called
+    assert client.post('/api/solve', json=CFG).json()['status'] == 'OK'
+    assert len(called) == 1

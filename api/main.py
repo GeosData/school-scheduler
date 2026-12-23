@@ -1,4 +1,5 @@
 import json
+import logging
 import math
 import os
 import sys
@@ -51,6 +52,27 @@ async def do_solve(request: Request):
             return JSONResponse(status_code=400, content={"status": "ERROR", "message": "La configuración no es JSON válido. Revisa el formato e inténtalo de nuevo."})
         if not isinstance(cfg, dict):
             return JSONResponse(status_code=400, content={"status": "ERROR", "message": "La configuración debe ser un objeto. Revisa el formato e inténtalo de nuevo."})
+        try:
+            days = cfg.get("days", [])
+            tasks = cfg.get("tasks", [])
+            teachers = cfg.get("teachers", {})
+            groups = cfg.get("groups", [])
+            subjects = cfg.get("subjects", {})
+            periods = cfg.get("periodsPerDay", 0)
+            if isinstance(periods, bool) or not isinstance(periods, (int, float, str)) or int(periods) != float(periods):
+                raise ValueError
+            if not isinstance(days, list) or not isinstance(tasks, list) or not isinstance(teachers, dict) or not isinstance(groups, list) or not isinstance(subjects, dict):
+                raise ValueError
+            if len(days) > 7 or int(periods) > 16 or len(tasks) > 3000 or len(teachers) > 1000 or len(groups) > 500 or len(subjects) > 300:
+                raise ValueError
+            for task in tasks:
+                if not isinstance(task, dict):
+                    raise ValueError
+                weekly = task.get("weekly", 0)
+                if isinstance(weekly, bool) or not isinstance(weekly, (int, float, str)) or int(weekly) != float(weekly) or not 0 <= int(weekly) <= 60:
+                    raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            return JSONResponse(status_code=400, content={"status": "ERROR", "message": "La configuración supera los límites de la versión en línea (días, horas por día o cargas). Usa el descargable para colegios más grandes."})
         problems = validate(cfg)
         if problems:
             return {"status": "INVALID", "message": "Revisa la configuración antes de generar:", "problems": problems}
@@ -73,6 +95,7 @@ async def do_solve(request: Request):
             solves[ip] = recent
         return await run_in_threadpool(solve, cfg, time_limit=limit)
     except Exception:
+        logging.exception("Error al generar el horario")
         return JSONResponse(status_code=500, content={"status": "ERROR", "message": "No se pudo generar el horario. Intenta de nuevo."})
 
 

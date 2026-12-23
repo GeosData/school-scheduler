@@ -40,7 +40,7 @@ import { product } from '../config';
     var q = new URLSearchParams(location.search);
     if (q.get('ok') === '1') { document.getElementById('form-view').style.display = 'none'; document.getElementById('ok-view').style.display = 'block'; }
     if (q.get('e') === '1') { document.getElementById('err-banner').style.display = 'block'; }
-    var v = q.get('v'); if (v) document.getElementById('f-version').value = v;
+    var v = q.get('v'); var m = q.get('m'); if (v) document.getElementById('f-version').value = v + (m ? ' (' + m + ')' : '');
     var err = q.get('err');
     if (err) {
       document.getElementById('f-detalle').value = err;
