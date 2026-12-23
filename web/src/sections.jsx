@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ONLINE, useStore, reportUrl } from "./store";
 
 function ReportLink({ error }) {
@@ -136,7 +136,8 @@ export function Salones() {
 }
 
 export function Materias() {
-  const { subjects, rooms, set2, renameIn } = useStore();
+  const { subjects, rooms, set2 } = useStore();
+  const nameField = useNameField("subjects");
   const types = rooms.map((r) => r.type).filter(Boolean);
   const upd = (i, patch) => set2("subjects", subjects.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const toggleType = (i, ty) => {
@@ -151,7 +152,7 @@ export function Materias() {
         {subjects.map((s, i) => (
           <div key={i} className="rounded-xl border border-line bg-[#fbfdff] p-3">
             <div className="flex items-center gap-2">
-              <input className="input" placeholder="Nombre de la materia" value={s.name} onChange={(e) => renameIn("subjects", i, e.target.value)} />
+              <input className="input" placeholder="Nombre de la materia" value={s.name} {...nameField(i)} />
               <label className="flex shrink-0 items-center gap-1.5 text-sm text-muted">Horas seguidas<Tip text="0 = la clase va suelta. 2 = va de a dos horas juntas (típico en química, física, matemáticas). No se parte por un descanso." />
                 <input className="input !w-16" type="number" min="0" value={s.block} onChange={(e) => upd(i, { block: e.target.value })} />
               </label>
@@ -175,8 +176,20 @@ export function Materias() {
   );
 }
 
+function useNameField(list) {
+  const { setName, commitRename } = useStore();
+  const from = useRef("");
+  return (i) => ({
+    onFocus: (e) => { from.current = e.target.value; },
+    onChange: (e) => setName(list, i, e.target.value),
+    onBlur: () => commitRename(list, i, from.current),
+    onKeyDown: (e) => { if (e.key === "Enter") e.target.blur(); },
+  });
+}
+
 export function Docentes() {
-  const { teachers, set2, renameIn } = useStore();
+  const { teachers, set2 } = useStore();
+  const nameField = useNameField("teachers");
   const upd = (i, patch) => set2("teachers", teachers.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   return (
     <section className="card">
@@ -185,7 +198,7 @@ export function Docentes() {
         <span className="th">Nombre</span><span className="th">No después de<Tip text="La última hora en que el docente puede dictar. Ej: 4 = no dicta después de la 4ª hora. Déjalo vacío si no tiene límite." /></span><span className="th">Máx horas/día</span><span></span>
         {teachers.map((t, i) => (
           <div key={i} className="contents">
-            <input className="input" placeholder="Nombre" value={t.name} onChange={(e) => renameIn("teachers", i, e.target.value)} />
+            <input className="input" placeholder="Nombre" value={t.name} {...nameField(i)} />
             <input className="input" type="number" placeholder="—" value={t.notAfterPeriod ?? ""} onChange={(e) => upd(i, { notAfterPeriod: e.target.value })} title="Hora (índice) tras la cual no dicta" />
             <input className="input" type="number" placeholder="—" value={t.maxHoursPerDay ?? ""} onChange={(e) => upd(i, { maxHoursPerDay: e.target.value })} />
             <X onClick={() => set2("teachers", teachers.filter((_, j) => j !== i))} />
@@ -198,14 +211,15 @@ export function Docentes() {
 }
 
 export function Grupos() {
-  const { groups, set2, renameIn } = useStore();
+  const { groups, set2 } = useStore();
+  const nameField = useNameField("groups");
   return (
     <section className="card">
       <Head title="Grupos" hint="Los cursos del colegio (6-1, 6-2, 11-3…)." />
       <div className="flex flex-wrap gap-2">
         {groups.map((g, i) => (
           <span key={i} className="inline-flex items-center gap-1 rounded-full bg-[#e7effc] py-1 pl-3 pr-1 text-sm font-semibold text-primary-dark">
-            <input className="w-16 bg-transparent outline-none" value={g} onChange={(e) => renameIn("groups", i, e.target.value)} />
+            <input className="w-16 bg-transparent outline-none" value={g} {...nameField(i)} />
             <button className="grid h-5 w-5 place-items-center rounded-full text-primary-dark/50 hover:text-danger" onClick={() => set2("groups", groups.filter((_, j) => j !== i))}>×</button>
           </span>
         ))}

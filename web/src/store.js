@@ -180,15 +180,14 @@ export const useStore = create((set, get) => ({
   setView: (view) => set({ view }),
   setGrid: (patch) => set((s) => ({ grid: { ...s.grid, ...patch } })),
   set2: (key, value) => set({ [key]: value }),
-  renameIn: (list, i, name) => set((s) => {
+  setName: (list, i, name) => set((s) => ({ [list]: s[list].map((x, j) => (j === i ? (list === "groups" ? name : { ...x, name }) : x)) })),
+  commitRename: (list, i, from) => set((s) => {
     const field = { teachers: "teacher", subjects: "subject", groups: "group" }[list];
-    const nameOf = (x) => (list === "groups" ? x : x.name);
-    const items = s[list];
-    const old = nameOf(items[i]);
-    const taken = (n) => items.some((x, j) => j !== i && nameOf(x) === n);
-    const next = items.map((x, j) => (j === i ? (list === "groups" ? name : { ...x, name }) : x));
-    if (!old || !name || taken(old) || taken(name)) return { [list]: next };
-    return { [list]: next, tasks: s.tasks.map((t) => (t[field] === old ? { ...t, [field]: name } : t)) };
+    const names = s[list].map((x) => (list === "groups" ? x : x.name));
+    const to = names[i];
+    const others = names.filter((_, j) => j !== i);
+    if (!from || !to || from === to || others.includes(from) || others.includes(to)) return {};
+    return { tasks: s.tasks.map((t) => (t[field] === from ? { ...t, [field]: to } : t)) };
   }),
   setRule: (name, patch) => set((s) => ({ rules: { ...s.rules, [name]: { ...s.rules[name], ...patch } } })),
 

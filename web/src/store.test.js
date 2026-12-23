@@ -305,12 +305,18 @@ describe("renombrar referencias", () => {
     ],
   });
 
-  it("renombrar un docente, una materia o un grupo actualiza sus cargas", async () => {
+  const type = (s, list, i, steps) => {
+    const from = list === "groups" ? s.getState()[list][i] : s.getState()[list][i].name;
+    steps.forEach((v) => s.getState().setName(list, i, v));
+    s.getState().commitRename(list, i, from);
+  };
+
+  it("renombrar un docente, una materia o un grupo actualiza sus cargas al salir del campo", async () => {
     const s = await store(true);
     s.setState(base());
-    s.getState().renameIn("teachers", 0, "Ana");
-    s.getState().renameIn("subjects", 0, "Física");
-    s.getState().renameIn("groups", 0, "6-A");
+    type(s, "teachers", 0, ["Mat-1X", "Ana"]);
+    type(s, "subjects", 0, ["Física"]);
+    type(s, "groups", 0, ["6-A"]);
     const { tasks, teachers, groups } = s.getState();
     expect(teachers[0].name).toBe("Ana");
     expect(groups[0]).toBe("6-A");
@@ -318,12 +324,29 @@ describe("renombrar referencias", () => {
     expect(tasks[1]).toMatchObject({ teacher: "Mat-2", subject: "Física", group: "7-1" });
   });
 
-  it("no mezcla cargas si el nombre nuevo ya existe o queda vacío", async () => {
+  it("borrar el nombre completo y escribir otro conserva las cargas", async () => {
     const s = await store(true);
     s.setState(base());
-    s.getState().renameIn("teachers", 0, "Mat-2");
+    type(s, "teachers", 0, ["", "N", "Nuevo"]);
+    expect(s.getState().tasks[0].teacher).toBe("Nuevo");
+    expect(s.getState().preflight().orphans).toEqual([]);
+  });
+
+  it("pasar por un nombre existente mientras se escribe no mezcla cargas", async () => {
+    const s = await store(true);
+    s.setState(base());
+    type(s, "teachers", 1, ["Mat-", "Mat-1", "Mat-10"]);
     expect(s.getState().tasks[0].teacher).toBe("Mat-1");
-    s.getState().renameIn("teachers", 0, "");
+    expect(s.getState().tasks[1].teacher).toBe("Mat-10");
+  });
+
+  it("no mueve cargas si el nombre final ya existe o queda vacío", async () => {
+    const s = await store(true);
+    s.setState(base());
+    type(s, "teachers", 0, ["Mat-2"]);
+    expect(s.getState().tasks.map((t) => t.teacher)).toEqual(["Mat-1", "Mat-2"]);
+    s.setState(base());
+    type(s, "teachers", 0, [""]);
     expect(s.getState().tasks[0].teacher).toBe("Mat-1");
   });
 
