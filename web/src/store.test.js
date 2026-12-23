@@ -210,6 +210,62 @@ describe("solve and example", () => {
     expect(s.getState().solving).toBe(false);
   });
 
+  it.each(["invalid JSON", "HTTP error"])("reports an unexpected response: %s", async (kind) => {
+    const s = await store(true);
+    fetch.mockResolvedValueOnce(kind === "invalid JSON" ? { ok: true, json: async () => { throw new Error("bad JSON"); } } : response(503, {}));
+    await s.getState().solve();
+    expect(s.getState().error).toBe("El servidor no respondi\u00f3 bien. Intenta de nuevo en un momento.");
+    expect(s.getState().result).toBeNull();
+  });
+
+  it("keeps the previous result when the connection fails", async () => {
+    const s = await store(true);
+    const previous = { status: "OPTIMAL" };
+    s.setState({ result: previous });
+    fetch.mockRejectedValueOnce(new Error("network"));
+    await s.getState().solve();
+    expect(s.getState().error).toBe("No pudimos conectar con el servidor. Puede estar ocupado: intenta de nuevo en un momento.");
+    expect(s.getState().result).toBe(previous);
+  });
+
+  it.each([[true, "online"], [false, "exe"]])("uses the configured API and report mode %s", async (online, mode) => {
+    vi.stubEnv("VITE_API_URL", "https://api.example.test");
+    const s = await store(online);
+    const { reportUrl } = await import("./store.js");
+    fetch.mockResolvedValueOnce(response(200, { status: "LIMIT", message: "retry" }));
+    await s.getState().solve();
+    expect(fetch.mock.calls[0][0]).toBe("https://api.example.test/api/solve");
+    expect(new URL(reportUrl()).searchParams.get("m")).toBe(mode);
+  });
+
+  it("clears the damaged copy after a successful import", async () => {
+    const s = await store(true);
+    s.setState({ hydrated: true });
+    storage.setItem("hs_workspace_corrupt", "bad");
+    const project = s.getState().buildWorkspace();
+    expect(await s.getState().importProject({ text: async () => JSON.stringify(project) })).toBe(true);
+    expect(storage.getItem("hs_workspace_corrupt")).toBeNull();
+  });
+
+  it.each(["", "{bad", "{}"])("reports invalid imports and keeps the damaged copy: %j", async (raw) => {
+    const s = await store(true);
+    storage.setItem("hs_workspace_corrupt", "damaged");
+    expect(await s.getState().importProject({ text: async () => raw })).toBe(false);
+    expect(storage.getItem("hs_workspace_corrupt")).toBe("damaged");
+    expect(s.getState().toasts.at(-1).kind).toBe("error");
+  });
+
+  it("keeps the damaged copy when saving the imported project fails", async () => {
+    const s = await store(true);
+    s.setState({ hydrated: true });
+    storage.setItem("hs_workspace_corrupt", "damaged");
+    const project = s.getState().buildWorkspace();
+    storage.setItem.mockImplementation(() => { throw new Error("quota"); });
+    expect(await s.getState().importProject({ text: async () => JSON.stringify(project) })).toBe(true);
+    expect(storage.getItem("hs_workspace_corrupt")).toBe("damaged");
+    expect(s.getState().storageError).toMatch(/Guarda una copia/);
+  });
+
   it("loads the bundled example without a network", async () => {
     const s = await store(true);
     fetch.mockRejectedValue(new Error("offline"));

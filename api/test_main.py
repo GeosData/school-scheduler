@@ -134,3 +134,9 @@ def test_online_limits_and_recovery(client, monkeypatch, field, value):
     assert not called
     assert client.post('/api/solve', json=CFG).json()['status'] == 'OK'
     assert len(called) == 1
+
+
+def test_solve_rejects_config_missing_required_keys(client):
+    r = client.post("/api/solve", json={"levels": [], "activeId": 1, "data": {}})
+    assert r.status_code == 400
+    assert r.json()["status"] == "ERROR"

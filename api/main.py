@@ -53,6 +53,8 @@ async def do_solve(request: Request):
         if not isinstance(cfg, dict):
             return JSONResponse(status_code=400, content={"status": "ERROR", "message": "La configuración debe ser un objeto. Revisa el formato e inténtalo de nuevo."})
         try:
+            if any(k not in cfg for k in ("days", "periodsPerDay", "breakAfterPeriods", "subjects", "roomTypes", "teachers", "groups", "tasks")):
+                raise ValueError
             days = cfg.get("days", [])
             tasks = cfg.get("tasks", [])
             teachers = cfg.get("teachers", {})

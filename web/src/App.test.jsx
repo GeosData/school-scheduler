@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import App from "./App.jsx";
 import { useStore } from "./store.js";
 
@@ -74,5 +74,37 @@ describe("estado del proyecto", () => {
     expect(input.tabIndex).toBeGreaterThanOrEqual(0);
     input.focus();
     expect(document.activeElement).toBe(input);
+  });
+});
+
+
+describe("inicio", () => {
+  it("carga el ejemplo, hidrata y guarda cuando no existe proyecto", async () => {
+    const loadWorkspace = vi.fn().mockResolvedValue(false);
+    const loadExample = vi.fn().mockResolvedValue(true);
+    const saveWorkspace = vi.fn();
+    useStore.setState({ hydrated: false, loadWorkspace, loadExample, saveWorkspace });
+    render(<App />);
+    await waitFor(() => expect(saveWorkspace).toHaveBeenCalledOnce());
+    expect(loadExample).toHaveBeenCalledOnce();
+    expect(loadWorkspace.mock.invocationCallOrder[0]).toBeLessThan(loadExample.mock.invocationCallOrder[0]);
+    expect(loadExample.mock.invocationCallOrder[0]).toBeLessThan(saveWorkspace.mock.invocationCallOrder[0]);
+    expect(useStore.getState().hydrated).toBe(true);
+  });
+});
+
+
+describe("textos por modo", () => {
+  it.each([["1", /sin instalar nada/i, /sin internet/i], ["0", /sin internet/i, /sin instalar nada/i]])("muestra el texto de inicio y tutorial para modo %s", async (mode, expected, absent) => {
+    vi.resetModules();
+    vi.stubEnv("VITE_ONLINE", mode);
+    const { Inicio } = await import("./sections.jsx");
+    const { default: Tutorial } = await import("./Tutorial.jsx");
+    const { useStore: modeStore } = await import("./store.js");
+    modeStore.setState({ tutorial: true });
+    render(<><Inicio /><Tutorial /></>);
+    expect(screen.getAllByText(expected).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText(absent)).toBeNull();
+    vi.unstubAllEnvs();
   });
 });

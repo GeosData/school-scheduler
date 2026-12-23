@@ -144,7 +144,7 @@ export const useStore = create((set, get) => ({
   importProject: async (file) => {
     try {
       const ok = get().restoreWorkspace(JSON.parse(await file.text()));
-      if (ok) { set({ storageError: "", loadFailed: false }); await get().saveWorkspace(); if (!get().storageError) get().pushToast("Proyecto abierto", "ok"); }
+      if (ok) { set({ storageError: "", loadFailed: false }); await get().saveWorkspace(); if (!get().storageError) { localStorage.removeItem("hs_workspace_corrupt"); get().pushToast("Proyecto abierto", "ok"); } }
       else get().pushToast("El archivo no es un proyecto válido", "error");
       return ok;
     } catch (e) { get().pushToast("No se pudo abrir el archivo", "error"); return false; }
@@ -263,7 +263,7 @@ export const useStore = create((set, get) => ({
       else if (data.status === "INFEASIBLE" || data.status === "ERROR" || data.status === "TIMEOUT") set({ result: null, error: data.message || "No se pudo generar.", solving: false });
       else { set({ result: data, solving: false, view: "horario" }); get().pushToast("Horario listo", "ok"); }
     } catch (e) {
-      set({ error: ONLINE ? "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo." : "No se pudo conectar con el motor de horarios. Revisa que la aplicación siga abierta e inténtalo de nuevo.", solving: false });
+      set({ error: ONLINE ? "No pudimos conectar con el servidor. Puede estar ocupado: intenta de nuevo en un momento." : "No se pudo conectar con el motor de horarios. Revisa que la aplicación siga abierta e inténtalo de nuevo.", solving: false });
     }
   },
 
