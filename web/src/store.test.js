@@ -89,7 +89,7 @@ describe("workspace", () => {
     expect(await s.getState().loadWorkspace()).toBe(false);
     expect(fetch).toHaveBeenCalledWith("/api/workspace");
     expect(s.getState().loadFailed).toBe(true);
-    expect(s.getState().storageError).toMatch(/HTTP 500.*abre una copia guardada o recarga/i);
+    expect(s.getState().storageError).toMatch(/^No se pudo cargar el proyecto.*abre una copia guardada/i);
     s.setState({ hydrated: true });
     await s.getState().saveWorkspace();
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -105,7 +105,7 @@ describe("workspace", () => {
     s.setState({ hydrated: true });
     fetch.mockResolvedValueOnce(response(500)).mockResolvedValueOnce(response(200));
     await s.getState().saveWorkspace();
-    expect(s.getState().storageError).toMatch(/^No se pudo guardar.*HTTP 500.*Guarda una copia y recarga/);
+    expect(s.getState().storageError).toMatch(/^No se pudo guardar/);
     expect(s.getState().lastSaved).toBeNull();
     await s.getState().saveWorkspace();
     expect(fetch).toHaveBeenCalledTimes(2);
@@ -119,7 +119,7 @@ describe("workspace", () => {
     fetch.mockResolvedValueOnce(response(200, { data: {} }));
     expect(await s.getState().loadWorkspace()).toBe(false);
     expect(s.getState().loadFailed).toBe(true);
-    expect(s.getState().storageError).toMatch(/formato de proyecto inválido.*recarga/i);
+    expect(s.getState().storageError).toMatch(/^No se pudo cargar el proyecto/i);
     s.setState({ hydrated: true });
     await s.getState().saveWorkspace();
     expect(fetch).toHaveBeenCalledTimes(1);

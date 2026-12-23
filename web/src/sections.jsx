@@ -60,7 +60,7 @@ export function Inicio() {
           <button className="btn btn-ghost" onClick={() => setView("importar")}>Cargar mis datos (Excel)</button>
         </div>
         {solving && <p className="mt-3 flex items-center gap-2 text-sm text-muted"><span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-primary" /> Armando el horario sin choques, unos segundos…</p>}
-        {error && <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-ink"><p className="whitespace-pre-line">{error}</p><ReportLink error={error} /></div>}
+        {error && <div role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-ink"><p className="whitespace-pre-line">{error}</p><ReportLink error={error} /></div>}
         {!subjects.length && !error && <p className="mt-3 text-sm text-muted">Cargando el colegio de ejemplo…</p>}
       </div>
     </section>
@@ -448,7 +448,7 @@ export function Generar() {
       {hasData && !ready && <p className="mt-2 text-sm text-danger">Corrige los puntos en rojo para poder generar.</p>}
       {solving && <p className="mt-3 flex items-center gap-2 text-sm text-muted"><span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-primary" /> Armando el horario sin choques, esto puede tomar unos segundos…</p>}
       {error && (
-        <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-ink"><p className="whitespace-pre-line">{error}</p><ReportLink error={error} /></div>
+        <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-ink"><p className="whitespace-pre-line">{error}</p><ReportLink error={error} /></div>
       )}
       {result && !error && (
         <div className="mt-4 rounded-xl border border-line bg-[#f4fbf6] p-4 text-sm">

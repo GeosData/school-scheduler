@@ -6,9 +6,9 @@ import coordinadora from '../assets/coordinadora.jpg';
 import docentes2 from '../assets/docentes2.jpg';
 
 const faqs = [
-  { q: '¿Es realmente gratis?', a: 'Sí. Descargas el programa y lo usas sin costo ni licencia. No pide tarjeta ni registro.' },
+  { q: '¿Es realmente gratis?', a: 'Sí. Úsalo en línea o descárgalo sin costo ni licencia. No pide tarjeta ni registro.' },
   { q: '¿Necesito internet para usarlo?', a: 'Para la versión en línea, sí; tu trabajo se guarda en tu navegador y el servidor no guarda los datos. El descargable funciona sin conexión y los datos nunca salen de tu equipo.' },
-  { q: '¿Tengo que instalar algo complicado?', a: 'No. Es un solo archivo. Lo descargas, lo abres y se abre en tu navegador. No necesitas instalar Python ni ningún programa aparte.' },
+  { q: '¿Tengo que instalar algo complicado?', a: 'No. Úsalo en línea sin instalar nada, o descarga un solo archivo para Windows y ábrelo en tu navegador.' },
   { q: '¿Sirve para preescolar, primaria y secundaria?', a: 'Sí. Cada nivel maneja su propia jornada, sus áreas y sus intensidades horarias según el MEN (20 horas en preescolar, 25 en primaria, 30 en secundaria), y todo es configurable.' },
   { q: '¿Puedo cargar mis datos desde Excel?', a: 'Sí. Descargas un archivo base ya lleno con el ejemplo, reemplazas los datos con los de tu colegio y lo subes. Cada hoja llena una sección.' },
   { q: '¿Windows me muestra una advertencia al abrirlo?', a: 'Es normal en programas nuevos: Windows muestra "Windows protegió tu PC". Pulsa "Más información" y luego "Ejecutar de todos modos". Es seguro y la advertencia solo aparece la primera vez.' },
@@ -53,7 +53,6 @@ const faqLd = {
         <a href="#como">Cómo funciona</a>
         <a href="#faq">Preguntas</a>
         <a class="btn btn-primary" href={product.onlineUrl} style="padding:10px 18px;font-size:15px">Úsalo en línea</a>
-        <a class="btn btn-ghost" href={product.downloadUrl} style="padding:10px 18px;font-size:15px">Descárgalo gratis</a>
       </div>
     </div>
   </nav>
@@ -64,11 +63,11 @@ const faqLd = {
         <span class="eyebrow">Gratis · En línea o sin internet</span>
         <h1>Arma el horario de tu colegio <span class="hl">sin choques</span>, en minutos.</h1>
         <p class="lead">Carga docentes, materias, salones y cargas académicas. El programa genera el horario completo, sin cruces y respetando cada regla. Sin pelear con Excel.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href={product.onlineUrl}>Úsalo en línea</a>
-          <a class="btn btn-ghost" href={product.downloadUrl}>Descárgalo gratis</a>
-          <a class="btn btn-ghost" href="#como">Ver cómo funciona</a>
+        <div class="choice-cards">
+          <div class="choice-card"><h2>En línea</h2><p>Ábrelo en el navegador, sin instalar nada. Gratis.</p><a class="btn btn-primary" href={product.onlineUrl}>Úsalo en línea</a></div>
+          <div class="choice-card"><h2>Descargable para Windows</h2><p>Funciona sin internet y los datos no salen de tu computador. Gratis.</p><a class="btn btn-ghost" href={product.downloadUrl}>Descárgalo gratis</a></div>
         </div>
+        <a class="choice-link" href="#como">Ver cómo funciona</a>
         <div class="trust">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l6 6L20 6"/></svg> En línea o sin internet</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l6 6L20 6"/></svg> No instala nada raro</span>

@@ -35,7 +35,7 @@ const LABEL = Object.fromEntries(NAV.flatMap((s) => s.items).map((n) => [n.id, n
 const SECTIONS = { inicio: Inicio, importar: Importar, rejilla: Rejilla, materias: Materias, salones: Salones, docentes: Docentes, grupos: Grupos, cargas: Cargas, preferencias: Preferencias, generar: Generar, horario: Timetable };
 
 export default function App() {
-  const { view, setView, loadExample, openTutorial, levels, activeId, selectLevel, addLevel, renameLevel, removeLevel, loadWorkspace, exportProject, importProject, lastSaved, storageError } = useStore();
+  const { view, setView, loadExample, openTutorial, levels, activeId, selectLevel, addLevel, renameLevel, removeLevel, loadWorkspace, exportProject, importProject, lastSaved, storageError, dismissStorageError } = useStore();
   useEffect(() => {
     (async () => {
       try {
@@ -54,8 +54,7 @@ export default function App() {
   return (
     <div className="grid min-h-screen md:grid-cols-[260px_1fr]">
       <Tutorial />
-      {storageError && <div role="alert" className="fixed bottom-4 left-4 z-50 max-w-lg rounded-xl border border-danger bg-white p-4 text-sm text-danger">{storageError}</div>}
-      <Toaster />
+      <div className="contents [&>div]:!left-auto [&>div]:!right-5"><Toaster /></div>
       <button onClick={openTutorial} title="Guía rápida"
         className="no-print fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-primary-dark">
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01" /></svg>
@@ -105,7 +104,7 @@ export default function App() {
               <input type="file" accept=".json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importProject(f); e.target.value = ""; }} />
             </label>
           </div>
-          <div className="mt-1 px-1 text-[10px] text-muted">{lastSaved ? `Guardado ✓ ${lastSaved}` : "Se guarda solo."} · usa "Guardar copia" para respaldar.</div>
+          <div className={"mt-1 px-1 text-[10px] " + (storageError ? "text-danger" : "text-muted")}>{storageError ? 'No se guardó · usa "Guardar copia"' : <>{lastSaved ? `Guardado ✓ ${lastSaved}` : "Se guarda solo."} · usa "Guardar copia" para respaldar.</>}</div>
           <a href={reportUrl()} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-1.5 px-1 text-[11px] text-muted hover:text-primary hover:underline">
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 9v4M12 17h.01M10.3 3.9l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0z" /></svg>
             Reportar un problema
@@ -114,6 +113,7 @@ export default function App() {
       </nav>
       <main className="p-5 md:p-8">
         <div className="mx-auto max-w-4xl">
+          {storageError && <div role="alert" className="no-print mb-5 rounded-xl border border-danger bg-white p-4 text-sm text-danger"><p>{storageError}</p><div className="mt-3 flex gap-3"><button className="btn btn-primary" onClick={exportProject}>Guardar copia</button><button className="btn btn-ghost" onClick={dismissStorageError}>Cerrar</button></div></div>}
           <Active />
           {next && (
             <div className="mt-5 flex justify-end">

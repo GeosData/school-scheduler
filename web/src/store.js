@@ -38,6 +38,7 @@ export const useStore = create((set, get) => ({
   lastSaved: null,
   storageError: "",
   loadFailed: false,
+  dismissStorageError: () => set({ storageError: "" }),
   view: "inicio",
   tutorial: typeof localStorage !== "undefined" && !localStorage.getItem("hs_tutorial_seen"),
 
@@ -82,7 +83,8 @@ export const useStore = create((set, get) => ({
       }
       set({ lastSaved: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }), storageError: get().storageError.startsWith("No se pudo guardar") ? "" : get().storageError });
     } catch (e) {
-      set({ lastSaved: null, storageError: `No se pudo guardar el proyecto (${e.message}). Guarda una copia y recarga para intentar de nuevo.` });
+      console.error(e.message);
+      set({ lastSaved: null, storageError: "No se pudo guardar el proyecto. Guarda una copia y recarga para intentar de nuevo." });
     }
   },
   loadWorkspace: async () => {
@@ -113,7 +115,8 @@ export const useStore = create((set, get) => ({
       if (!get().restoreWorkspace(data)) throw new Error("formato de proyecto inválido");
       return true;
     } catch (e) {
-      set({ loadFailed: true, storageError: `No se pudo cargar el proyecto (${e.message}). No guardaremos nada encima: abre una copia guardada o recarga para intentar de nuevo.` });
+      console.error(e.message);
+      set({ loadFailed: true, storageError: "No se pudo cargar el proyecto. No guardaremos nada encima: abre una copia guardada o recarga para intentar de nuevo." });
       return false;
     }
   },
@@ -237,7 +240,11 @@ export const useStore = create((set, get) => ({
     const cfg = get().buildConfig();
     cfg._timeLimit = timeLimit;
     try {
-      const data = await (await fetch(API + "/api/solve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) })).json();
+      const r = await fetch(API + "/api/solve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
+      let data;
+      try { data = await r.json(); } catch { set({ error: "El servidor no respondió bien. Intenta de nuevo en un momento.", solving: false }); return; }
+      if (!data || typeof data !== "object" || Array.isArray(data)) { set({ error: "El servidor no respondió bien. Intenta de nuevo en un momento.", solving: false }); return; }
+      if (!r.ok && !["LIMIT", "INVALID", "TIMEOUT", "INFEASIBLE", "ERROR"].includes(data.status)) { set({ error: data.message || "El servidor no respondió bien. Intenta de nuevo en un momento.", solving: false }); return; }
       if (data.status === "LIMIT") set({ error: data.message, solving: false });
       else if (data.status === "INVALID") set({ result: null, error: data.message + "\n• " + (data.problems || []).join("\n• "), solving: false });
       else if (data.status === "TIMEOUT" && !_retried) { get().pushToast("El horario está ajustado, reintentando…", "info"); return get().solve(Math.round(timeLimit * 1.7), true); }
