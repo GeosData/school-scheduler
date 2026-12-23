@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useStore, reportUrl } from "./store";
+import { ONLINE, useStore, reportUrl } from "./store";
 
 function ReportLink({ error }) {
   return (
@@ -47,7 +47,7 @@ export function Inicio() {
   return (
     <section className="card">
       <h2 className="text-2xl font-bold">Genera el horario de tu colegio</h2>
-      <p className="mt-1 text-muted">Sin choques y sin pelear con Excel. Todo corre en tu computador, sin internet.</p>
+      <p className="mt-1 text-muted">Sin choques y sin pelear con Excel. {ONLINE ? "Funciona en el navegador, sin instalar nada. Tu trabajo se guarda en este navegador." : "Todo corre en tu computador, sin internet."}</p>
       <div className="my-6 space-y-4">
         <Step n={1} title="Carga los datos del colegio">Docentes, materias, salones, grupos y las cargas académicas. Desde un Excel o a mano, en las secciones del menú.</Step>
         <Step n={2} title="Ajusta las reglas (opcional)">Descansos, materias por bloque y preferencias, como docentes sin huecos o materias pesadas temprano.</Step>

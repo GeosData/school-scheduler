@@ -1,8 +1,13 @@
 import { create } from "zustand";
+import example from "../../example.workspace.json";
 
-export const APP_VERSION = "1.0.1";
+export const ONLINE = import.meta.env.VITE_ONLINE === "1";
+const API = import.meta.env.VITE_API_URL || "";
+
+export const APP_VERSION = "1.0.2";
 export const reportUrl = (err) =>
   "https://horarios-escolares.geosdata.com/reportar?v=" + APP_VERSION +
+  "&m=" + (ONLINE ? "online" : "exe") +
   (err ? "&err=" + encodeURIComponent(String(err).slice(0, 500)) : "");
 
 const DEFAULT_RULES = {
@@ -31,6 +36,7 @@ export const useStore = create((set, get) => ({
   hydrated: false,
   toasts: [],
   lastSaved: null,
+  storageError: "",
   view: "inicio",
   tutorial: typeof localStorage !== "undefined" && !localStorage.getItem("hs_tutorial_seen"),
 
@@ -65,17 +71,38 @@ export const useStore = create((set, get) => ({
     return true;
   },
   saveWorkspace: async () => {
-    if (!get().hydrated) return;
+    if (!get().hydrated || get().storageError) return;
     try {
-      await fetch("/api/workspace", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: get().buildWorkspace() }) });
+      const data = get().buildWorkspace();
+      if (ONLINE) localStorage.setItem("hs_workspace", JSON.stringify(data));
+      else {
+        const r = await fetch("/api/workspace", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      }
       set({ lastSaved: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }) });
-    } catch (e) { /* offline */ }
+    } catch (e) {
+      set({ lastSaved: null, storageError: `No se pudo guardar el proyecto (${e.message}). Guarda una copia y recarga para intentar de nuevo.` });
+    }
   },
   loadWorkspace: async () => {
     try {
-      const r = await (await fetch("/api/workspace")).json();
-      return get().restoreWorkspace(r.data);
-    } catch (e) { return false; }
+      let data;
+      if (ONLINE) {
+        const raw = localStorage.getItem("hs_workspace");
+        if (raw === null) return false;
+        data = JSON.parse(raw);
+      } else {
+        const r = await fetch("/api/workspace");
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        data = (await r.json()).data;
+        if (data === null) return false;
+      }
+      if (!get().restoreWorkspace(data)) throw new Error("formato de proyecto inválido");
+      return true;
+    } catch (e) {
+      set({ storageError: `No se pudo cargar el proyecto (${e.message}). Recupera una copia guardada o revisa el almacenamiento y recarga.` });
+      return false;
+    }
   },
   exportProject: () => {
     const blob = new Blob([JSON.stringify(get().buildWorkspace(), null, 2)], { type: "application/json" });
@@ -89,7 +116,7 @@ export const useStore = create((set, get) => ({
   importProject: async (file) => {
     try {
       const ok = get().restoreWorkspace(JSON.parse(await file.text()));
-      if (ok) { get().saveWorkspace(); get().pushToast("Proyecto abierto", "ok"); }
+      if (ok) { set({ storageError: "" }); await get().saveWorkspace(); if (!get().storageError) get().pushToast("Proyecto abierto", "ok"); }
       else get().pushToast("El archivo no es un proyecto válido", "error");
       return ok;
     } catch (e) { get().pushToast("No se pudo abrir el archivo", "error"); return false; }
@@ -134,8 +161,7 @@ export const useStore = create((set, get) => ({
   }),
 
   async loadExample() {
-    const w = await (await fetch("/api/example")).json();
-    return get().restoreWorkspace(w);
+    return get().restoreWorkspace(example);
   },
 
   buildConfig() {
@@ -194,17 +220,18 @@ export const useStore = create((set, get) => ({
   },
 
   async solve(timeLimit = 30, _retried = false) {
-    set({ solving: true, error: "", result: null });
+    set({ solving: true, error: "" });
     const cfg = get().buildConfig();
     cfg._timeLimit = timeLimit;
     try {
-      const data = await (await fetch("/api/solve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) })).json();
-      if (data.status === "INVALID") set({ error: data.message + "\n• " + (data.problems || []).join("\n• "), solving: false });
+      const data = await (await fetch(API + "/api/solve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) })).json();
+      if (data.status === "LIMIT") set({ error: data.message, solving: false });
+      else if (data.status === "INVALID") set({ error: data.message + "\n• " + (data.problems || []).join("\n• "), solving: false });
       else if (data.status === "TIMEOUT" && !_retried) { get().pushToast("El horario está ajustado, reintentando…", "info"); return get().solve(Math.round(timeLimit * 1.7), true); }
       else if (data.status === "INFEASIBLE" || data.status === "ERROR" || data.status === "TIMEOUT") set({ error: data.message || "No se pudo generar.", solving: false });
       else { set({ result: data, solving: false, view: "horario" }); get().pushToast("Horario listo", "ok"); }
     } catch (e) {
-      set({ error: "No se pudo conectar con el motor de horarios. Revisa que la aplicación siga abierta e inténtalo de nuevo.", solving: false });
+      set({ error: ONLINE ? "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo." : "No se pudo conectar con el motor de horarios. Revisa que la aplicación siga abierta e inténtalo de nuevo.", solving: false });
     }
   },
 

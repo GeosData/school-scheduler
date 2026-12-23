@@ -35,13 +35,16 @@ const LABEL = Object.fromEntries(NAV.flatMap((s) => s.items).map((n) => [n.id, n
 const SECTIONS = { inicio: Inicio, importar: Importar, rejilla: Rejilla, materias: Materias, salones: Salones, docentes: Docentes, grupos: Grupos, cargas: Cargas, preferencias: Preferencias, generar: Generar, horario: Timetable };
 
 export default function App() {
-  const { view, setView, loadExample, openTutorial, levels, activeId, selectLevel, addLevel, renameLevel, removeLevel, loadWorkspace, exportProject, importProject, lastSaved } = useStore();
+  const { view, setView, loadExample, openTutorial, levels, activeId, selectLevel, addLevel, renameLevel, removeLevel, loadWorkspace, exportProject, importProject, lastSaved, storageError } = useStore();
   useEffect(() => {
     (async () => {
-      const restored = await loadWorkspace();
-      if (!restored) await loadExample();
-      useStore.setState({ hydrated: true });
-      useStore.getState().saveWorkspace();
+      try {
+        const restored = await loadWorkspace();
+        if (!restored) await loadExample();
+      } finally {
+        useStore.setState({ hydrated: true });
+        useStore.getState().saveWorkspace();
+      }
     })();
   }, []);
   const Active = SECTIONS[view];
@@ -51,6 +54,7 @@ export default function App() {
   return (
     <div className="grid min-h-screen md:grid-cols-[260px_1fr]">
       <Tutorial />
+      {storageError && <div role="alert" className="fixed bottom-4 left-4 z-50 max-w-lg rounded-xl border border-danger bg-white p-4 text-sm text-danger">{storageError}</div>}
       <Toaster />
       <button onClick={openTutorial} title="Guía rápida"
         className="no-print fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-primary-dark">

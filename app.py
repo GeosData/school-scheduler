@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from engine import solve, validate
 from store_db import db_path, load_workspace, save_workspace
 
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 
 
 def resource(*parts):
