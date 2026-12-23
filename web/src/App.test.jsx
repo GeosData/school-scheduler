@@ -51,6 +51,7 @@ describe("estado del proyecto", () => {
     render(<App />);
     const buttons = within(screen.getByRole("alert")).getAllByRole("button");
     expect(buttons[0].textContent).toBe("Descargar la copia da\u00f1ada");
+    expect(within(screen.getByRole("alert")).queryByRole("button", { name: "Guardar copia" })).toBeNull();
     fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Copia da\u00f1ada" }));
