@@ -1,0 +1,1 @@
+{ "maxCommitLines": 500, "checks": [{ "name": "engine-tests", "command": "python -m pytest -q test_engine.py -p no:cacheprovider" }, { "name": "web-build", "command": "cd web && npm run build" }] }
