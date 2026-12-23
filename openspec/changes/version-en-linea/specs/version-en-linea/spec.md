@@ -54,6 +54,14 @@ The online web SHALL NOT claim to work without internet.
 - **WHEN** a coordinator opens the online web for the first time
 - **THEN** the welcome says it works in the browser without installing and that the work is saved in this browser, and nowhere says «sin internet»
 
+#### Scenario: Online app points to the download
+- **WHEN** a coordinator uses the online web
+- **THEN** the side menu offers the Windows download for schools without connection, linking to horarios-escolares.geosdata.com/descargar; the exe does not show that link
+
+#### Scenario: Generate says it needs internet
+- **WHEN** the online web shows the Generar screen
+- **THEN** it says that generating needs internet and that the school data goes to the server only to build the timetable and is not stored there; the exe does not say it
+
 #### Scenario: Example loads without the server
 - **WHEN** the online web opens and the API is unreachable
 - **THEN** the example school still loads and edits are still saved in the browser

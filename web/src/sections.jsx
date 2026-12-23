@@ -392,7 +392,7 @@ export function Generar() {
 
   return (
     <section className="card">
-      <Head title="Generar horario" hint="Antes de generar, la app revisa que la carga cuadre con la jornada y que ningún docente supere su horario disponible. El botón se activa solo cuando todo cuadra." />
+      <Head title="Generar horario" hint={"Antes de generar, la app revisa que la carga cuadre con la jornada y que ningún docente supere su horario disponible. El botón se activa solo cuando todo cuadra." + (ONLINE ? " Para generar se necesita internet: los datos del colegio van a nuestro servidor solo para armar el horario y no se guardan allí." : "")} />
 
       {!hasData ? (
         <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4">

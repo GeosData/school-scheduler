@@ -128,3 +128,22 @@ describe("textos por modo", () => {
     expect(useStore.getState().hydrated).toBe(true);
   });
 });
+
+describe("enlaces y avisos por modo", () => {
+  it.each([["1", true], ["0", false]])("modo %s: enlace al descargable y aviso de internet", async (mode, online) => {
+    vi.resetModules();
+    vi.stubEnv("VITE_ONLINE", mode);
+    const { default: ModeApp } = await import("./App.jsx");
+    const { Generar } = await import("./sections.jsx");
+    const { useStore: modeStore } = await import("./store.js");
+    modeStore.setState({ hydrated: true, loadWorkspace: vi.fn().mockResolvedValue(true), saveWorkspace: vi.fn() });
+    const { unmount } = render(<ModeApp />);
+    const link = screen.queryByRole("link", { name: /versión para Windows/i });
+    expect(Boolean(link)).toBe(online);
+    if (online) expect(link.getAttribute("href")).toBe("https://horarios-escolares.geosdata.com/descargar");
+    unmount();
+    render(<Generar />);
+    expect(Boolean(screen.queryByText(/Para generar se necesita internet/))).toBe(online);
+    vi.unstubAllEnvs();
+  });
+});
