@@ -19,8 +19,8 @@ The online API SHALL cap each solve and the solves per IP.
 - **THEN** the solver runs with 60 s at most
 
 #### Scenario: Per-IP hourly limit
-- **WHEN** the same IP sends a 21st solve within one hour
-- **THEN** it gets 429 with status `LIMIT` and a Spanish message
+- **WHEN** the same IP sends a 31st solve within one hour
+- **THEN** it gets 429 with status `LIMIT` and a Spanish message, and the online web shows that message without opening an empty timetable
 
 ### Requirement: Online web generates a timetable
 The online web SHALL load the example and generate a timetable through the online API.
@@ -30,15 +30,15 @@ The online web SHALL load the example and generate a timetable through the onlin
 - **THEN** a timetable without clashes appears
 
 #### Scenario: Block validation reaches the online user
-- **WHEN** the config of `config.big.json` is solved online
-- **THEN** the answer is `INVALID` naming Mat-3 and Mat-4
+- **WHEN** a config where a teacher's double blocks do not fit between breaks is solved online
+- **THEN** the answer is `INVALID` naming that teacher
 
 ### Requirement: Landing offers both forms
 The landing SHALL offer the online form and the download, each with its own promise.
 
 #### Scenario: Two paths on the landing
 - **WHEN** a visitor opens the landing
-- **THEN** it sees «Úsalo en línea» (sin instalar nada; los datos no se guardan en el servidor) and «Descárgalo» (sin internet; los datos no salen de tu equipo), and the download link still returns the .exe
+- **THEN** it sees «Úsalo en línea» and «Descárgalo gratis», the FAQ explains what each form does with the data, and the download link still returns the .exe
 
 ### Requirement: The .exe is unchanged
 The downloadable app SHALL keep its offline behaviour.
@@ -46,3 +46,14 @@ The downloadable app SHALL keep its offline behaviour.
 #### Scenario: Engine tests and local workspace still work
 - **WHEN** `python -m pytest -q test_engine.py` runs and the exe's `app.py` serves `/api/workspace`
 - **THEN** tests pass and `app.py` still saves the workspace locally
+
+### Requirement: Online texts tell the truth
+The online web SHALL NOT claim to work without internet.
+
+#### Scenario: Online welcome text
+- **WHEN** a coordinator opens the online web for the first time
+- **THEN** the welcome says it works in the browser without installing and that the work is saved in this browser, and nowhere says «sin internet»
+
+#### Scenario: Example loads without the server
+- **WHEN** the online web opens and the API is unreachable
+- **THEN** the example school still loads and edits are still saved in the browser

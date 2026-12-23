@@ -1,17 +1,18 @@
 ## 1. API online
 
-- [ ] 1.1 `api/main.py`: drop `/api/workspace` routes and the `store_db` import; `/api/example` returns `example.workspace.json`; clamp `_timeLimit` to [5, 60]; add `/livez`; CORS from env `CORS_ORIGINS`. Verify: `python -m pytest -q api/test_main.py` (new, with fastapi TestClient: 404 on workspace, example has `levels`, clamp observed by monkeypatching `solve`).
-- [ ] 1.2 `api/main.py`: per-IP limit 20 solves per rolling hour, 429 body as in design.md. Verify: test in `api/test_main.py` with 21 calls and `solve` monkeypatched.
-- [ ] 1.3 `Dockerfile` and `.dockerignore` at repo root (python:3.12-slim, install `api/requirements.txt` pinned, copy `engine.py`, `api/`, `example.workspace.json`, `config.example.json`; `uvicorn api.main:app --host 0.0.0.0 --port $PORT`); pin versions in `api/requirements.txt` to the ones installed locally. Verify: `gcloud builds submit` is not run here; `python -c "import api.main"` from repo root works.
+- [ ] 1.1 `api/main.py` as design.md «API contract» (routes, 413, clamp, 500, /livez, CORS). Add `api/requirements-dev.txt` with `httpx` and `pytest`. Tests in `api/test_main.py` with FastAPI TestClient: 404 on `/api/workspace` and `/api/example`; clamp observed by monkeypatching `api.main.solve` (600 → 60, "abc" → 30, null → 30); 413 with a 1.1 MB body; 500 JSON when solve raises; a blocked config (the one in `test_engine.py::test_validate_catches_blocks_that_do_not_fit_between_breaks`) returns `INVALID` naming the teacher; CORS header present on a 429 with `CORS_ORIGINS` set. Verify: `python -m pytest -q api/test_main.py`.
+- [ ] 1.2 Per-IP limit in `api/main.py` as design.md. Tests: 31st solve from the same last `X-Forwarded-For` → 429 `LIMIT`; a different IP passes; `INVALID` answers do not count. Verify: `python -m pytest -q api/test_main.py`.
+- [ ] 1.3 Root `Dockerfile` (python:3.12-slim; install `api/requirements.txt` with versions pinned to the local ones; copy `engine.py`, `api/`; `CMD uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8080}`) and `.dockerignore` (web, landing, node_modules, build, dist, *.db, *.exe). Verify: `docker build -t school-scheduler-api .` then `docker run -d -p 8089:8080 school-scheduler-api` and `curl -s localhost:8089/livez`.
 
-## 2. Web online mode
+## 2. Web
 
-- [ ] 2.1 `web/src/store.js`: prefix the 4 fetches with `import.meta.env.VITE_API_URL || ""`; with `VITE_ONLINE === "1"` save and load the workspace in `localStorage["hs_workspace"]`; show the 429 message as a toast. Verify: `cd web && npm run build` and `VITE_ONLINE=1 VITE_API_URL=http://127.0.0.1:8080 npm run build`.
+- [ ] 2.1 `web/src/store.js` and `web/src/App.jsx` as design.md «Web» (API prefix, bundled example, localStorage in ONLINE, `r.ok` check, LIMIT branch, network message, report `m=`, APP_VERSION 1.0.2; `app.py:18` too). Verify: `cd web && npm run build` and `VITE_ONLINE=1 VITE_API_URL=https://school-scheduler-api.geosdata.com npx vite build --outDir dist-online`; then `grep -c "hs_workspace" web/dist-online/assets/*.js` > 0 and `grep -c "school-scheduler-api" web/dist/assets/*.js` = 0.
+- [ ] 2.2 `web/src/sections.jsx:50` and `web/src/Tutorial.jsx:7` texts by mode as design.md. Verify: both builds; `grep -c "sin instalar nada" web/dist-online/assets/*.js` > 0 and = 0 in `web/dist`.
 
 ## 3. Landing
 
-- [ ] 3.1 `landing/src/pages/index.astro` and `landing/src/config.ts`: add `onlineUrl: 'https://school-scheduler.geosdata.com'`; hero and final CTA show «Úsalo en línea» and «Descárgalo»; the FAQ «¿Necesito internet?» explains both forms; claims «sin internet» apply only to the download. Verify: `cd landing && npm run build`.
+- [ ] 3.1 `landing/src/config.ts` and `landing/src/pages/index.astro` texts exactly as design.md «Landing». Verify: `cd landing && npm run build` and `grep -c "Úsalo en línea" landing/dist/index.html` > 0.
 
-## 4. Deploy and Makefile
+## 4. Makefile and README
 
-- [ ] 4.1 Makefile targets `deploy-api` (gcloud run deploy as design.md, `MSYS2_ARG_CONV_EXCL` for path args) and `deploy-web` (build web online, `wrangler pages deploy web/dist --project-name school-scheduler`). Verify: `make -n deploy-api deploy-web`.
+- [ ] 4.1 Makefile targets `deploy-api` (gcloud run deploy as design.md, with `export MSYS2_ARG_CONV_EXCL := --startup-probe`, startup probe `/livez`) and `deploy-web` (online build into `web/dist-online`, `npx wrangler pages deploy web/dist-online --project-name school-scheduler --branch main`). README «Local» section as design.md. Verify: `make -n deploy-api deploy-web` prints the commands; real run happens in the deploy stage.
