@@ -69,10 +69,10 @@ async def do_solve(request: Request):
                 if not isinstance(task, dict):
                     raise ValueError
                 weekly = task.get("weekly", 0)
-                if isinstance(weekly, bool) or not isinstance(weekly, (int, float, str)) or int(weekly) != float(weekly) or not 0 <= int(weekly) <= 60:
+                if isinstance(weekly, bool) or not isinstance(weekly, int) or not 0 <= int(weekly) <= 60:
                     raise ValueError
         except (TypeError, ValueError, OverflowError):
-            return JSONResponse(status_code=400, content={"status": "ERROR", "message": "La configuración supera los límites de la versión en línea (días, horas por día o cargas). Usa el descargable para colegios más grandes."})
+            return JSONResponse(status_code=400, content={"status": "ERROR", "message": "La configuración no es válida o supera los límites de la versión en línea. Revisa los datos o usa el descargable para colegios más grandes."})
         problems = validate(cfg)
         if problems:
             return {"status": "INVALID", "message": "Revisa la configuración antes de generar:", "problems": problems}

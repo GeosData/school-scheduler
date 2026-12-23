@@ -38,6 +38,7 @@ export const useStore = create((set, get) => ({
   lastSaved: null,
   storageError: "",
   loadFailed: false,
+  saveFailed: false,
   dismissStorageError: () => set({ storageError: "" }),
   view: "inicio",
   tutorial: typeof localStorage !== "undefined" && !localStorage.getItem("hs_tutorial_seen"),
@@ -81,10 +82,10 @@ export const useStore = create((set, get) => ({
         const r = await fetch("/api/workspace", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
       }
-      set({ lastSaved: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }), storageError: get().storageError.startsWith("No se pudo guardar") ? "" : get().storageError });
+      set({ lastSaved: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }), storageError: get().saveFailed ? "" : get().storageError, saveFailed: false });
     } catch (e) {
       console.error(e.message);
-      set({ lastSaved: null, storageError: "No se pudo guardar el proyecto. Guarda una copia y recarga para intentar de nuevo." });
+      set({ lastSaved: null, saveFailed: true, storageError: "No se pudo guardar el proyecto. Guarda una copia y recarga para intentar de nuevo." });
     }
   },
   loadWorkspace: async () => {
@@ -125,6 +126,17 @@ export const useStore = create((set, get) => ({
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "proyecto-horarios.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    get().pushToast("Copia descargada", "ok");
+  },
+  exportDamagedCopy: () => {
+    const raw = localStorage.getItem("hs_workspace_corrupt");
+    if (raw === null) { get().pushToast("No se encontró la copia dañada", "error"); return; }
+    const blob = new Blob([raw], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "proyecto-danado.json";
     a.click();
     URL.revokeObjectURL(a.href);
     get().pushToast("Copia descargada", "ok");

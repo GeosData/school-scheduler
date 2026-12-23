@@ -64,6 +64,8 @@ describe("workspace", () => {
     expect(await s.getState().loadWorkspace()).toBe(false);
     expect(s.getState().loadFailed).toBe(true);
     expect(s.getState().storageError).toMatch(/abre una copia/i);
+    s.getState().dismissStorageError();
+    expect(s.getState().loadFailed).toBe(true);
     s.setState({ hydrated: true });
     storage.setItem.mockClear();
     await s.getState().saveWorkspace();
@@ -107,11 +109,15 @@ describe("workspace", () => {
     await s.getState().saveWorkspace();
     expect(s.getState().storageError).toMatch(/^No se pudo guardar/);
     expect(s.getState().lastSaved).toBeNull();
+    expect(s.getState().saveFailed).toBe(true);
+    s.getState().dismissStorageError();
+    expect(s.getState().saveFailed).toBe(true);
     await s.getState().saveWorkspace();
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(fetch.mock.calls.every(([, options]) => options.method === "PUT")).toBe(true);
     expect(s.getState().storageError).toBe("");
     expect(s.getState().lastSaved).toBeTruthy();
+    expect(s.getState().saveFailed).toBe(false);
   });
 
   it("reports an unexpected exe workspace format and blocks writes", async () => {
@@ -124,6 +130,39 @@ describe("workspace", () => {
     await s.getState().saveWorkspace();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+
+  it.each(["broken {", ""])("downloads the damaged copy unchanged: %j", async (raw) => {
+    const s = await store(true);
+    storage.setItem("hs_workspace_corrupt", raw);
+    const anchor = { click: vi.fn() };
+    const createObjectURL = vi.fn(() => "blob:test");
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL: vi.fn() });
+    vi.stubGlobal("document", { createElement: vi.fn(() => anchor) });
+    s.getState().exportDamagedCopy();
+    expect(await createObjectURL.mock.calls[0][0].text()).toBe(raw);
+    expect(anchor.download).toBe("proyecto-danado.json");
+    expect(anchor.click).toHaveBeenCalledOnce();
+  });
+
+  it("reports a missing damaged copy", async () => {
+    const s = await store(true);
+    s.getState().exportDamagedCopy();
+    expect(s.getState().toasts.at(-1).message).toMatch(/no se encontró la copia dañada/i);
+  });
+
+  it("moves a class in group and teacher grids", async () => {
+    const s = await store(true);
+    const cell = { teacher: "Ana", subject: "Arte", roomType: "Aula" };
+    s.setState({ rooms: [{ type: "Aula", cap: 1 }], result: {
+      days: ["Lun"], periodsPerDay: 2,
+      byGroup: { G: { grid: [[cell, null]], holes: 0 } },
+      byTeacher: { Ana: { grid: [[{ subject: "Arte", roomType: "Aula", group: "G" }, null]] } },
+    } });
+    s.getState().moveClass("G", 0, 0, 0, 1);
+    expect(s.getState().result.byGroup.G.grid).toEqual([[null, cell]]);
+    expect(s.getState().result.byTeacher.Ana.grid).toEqual([[null, { subject: "Arte", roomType: "Aula", group: "G" }]]);
+  });
+
 });
 
 describe("solve and example", () => {
