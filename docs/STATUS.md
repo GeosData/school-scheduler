@@ -28,3 +28,54 @@ Protocolo: `docs/status-protocol.md` del vault. Origen: triage de proyectos `F:\
 - sesion: claude 845529f8
 - evidence: 6f46403 y bfcd23f en la rama fix/t003-validar-bloques: `validate()` cuenta por docente y por largo de bloque los huecos entre descansos dentro de su tope; config.big.json ahora nombra a Mat-3 y Mat-4 (8 bloques de 2, caben 5), config.example.json sigue sin problemas; pytest test_engine.py 9 de 9 (2 pruebas nuevas, la de rechazo vista fallar antes). Revisión independiente codex: condición necesaria confirmada, mensaje corregido. Publicado en la release v1.0.2 (2026-12-23, c6f7161): el .exe genera la config de ejemplo (FEASIBLE) y rechaza la grande nombrando a Mat-3 y Mat-4; /descargar de la landing entrega v1.0.2. La receta de empaquetado no incluía example.workspace.json (el botón de ejemplo fallaba en el .exe); corregido en el README.
 - verify: `python -c "import json,engine;print(engine.validate(json.load(open('config.big.json',encoding='utf-8'))))"` nombra a Mat-3 y Mat-4
+
+## T-004 · Versión en línea además del descargable
+- status: done
+- owner: claude
+- verified: 2026-12-23
+- pedido: Josse 2026-12-23: «mmm aunque podemos ofrecer ambas, asi no tiene que instalar nada, puede ser»
+- sesion: claude 845529f8
+- evidence: change version-en-linea (openspec), rama feat/version-en-linea. Web 5f839b5 en school-scheduler.geosdata.com (Pages school-scheduler, subdominio school-scheduler-4f4.pages.dev); API Cloud Run school-scheduler-api (geosdata, us-east1, 2 vCPU, concurrencia 1, máx 2, revisión 00002-2dl de 62e0369) en school-scheduler-api.geosdata.com; landing horarios-escolares con los dos caminos (deploy d972baa4). Escenarios 12/12 en el dominio, revisión 15/15, validador independiente: cumple. Límite medido: hasta 60 solves por hora por IP (contador por instancia); el 3.er solve simultáneo recibe 500 de Cloud Run y la web dice «servidor ocupado».
+- verify: `curl -s https://school-scheduler-api.geosdata.com/livez` da 200 y https://school-scheduler.geosdata.com carga
+
+## T-005 · «Cargar ejemplo» reemplaza el proyecto sin confirmar
+- status: open
+- owner: claude
+- verified: 2026-12-23
+- evidence: existía antes de T-004; visto en la revisión de version-en-linea
+- verify: el botón pide confirmación si hay datos propios
+
+## T-006 · Dos pestañas en línea se pisan el proyecto
+- status: open
+- owner: claude
+- verified: 2026-12-23
+- evidence: localStorage hs_workspace compartido; la última que guarda gana
+- verify: editar en dos pestañas no pierde cambios o avisa
+
+## T-007 · En móvil el menú ocupa toda la pantalla
+- status: open
+- owner: claude
+- verified: 2026-12-23
+- evidence: captura walk-qa móvil; existía antes
+- verify: en 390 px el contenido se ve sin abrir el menú
+
+## T-008 · Copia dañada vieja con dos daños y sin cuota
+- status: open
+- owner: claude
+- verified: 2026-12-23
+- evidence: hs_workspace_corrupt guarda solo la primera si falla la cuota
+- verify: la copia descargada es la del último daño
+
+## T-009 · Dos botones primarios juntos en el banner
+- status: open
+- owner: claude
+- verified: 2026-12-23
+- evidence: web/src/App.jsx:120
+- verify: el banner tiene un solo btn-primary
+
+## T-010 · /api/example sin consumidor y JSON-LD con operatingSystem Windows
+- status: open
+- owner: claude
+- verified: 2026-12-23
+- evidence: api/main.py; landing/src/pages/index.astro:23
+- verify: grep sin /api/example en api/ o con consumidor; JSON-LD incluye la versión web
