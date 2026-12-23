@@ -41,6 +41,8 @@ export default function App() {
       try {
         const restored = await loadWorkspace();
         if (!restored) await loadExample();
+      } catch (e) {
+        console.error(e);
       } finally {
         useStore.setState({ hydrated: true });
         useStore.getState().saveWorkspace();
