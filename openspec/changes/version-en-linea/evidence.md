@@ -80,3 +80,25 @@
 
 - accept: 55b6507c · 47c967a2 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py net-notice · ok exit 0 en 17.7 s · run
 - deploy: 5f839b5 · make deploy-web (bcf9d5c9.school-scheduler-4f4.pages.dev → school-scheduler.geosdata.com); API sin cambios desde 62e0369 (revisión 00002-2dl) · ok dominio 200
+
+- accept: 950d9ad8 · 15d3473d · python -X utf8 F:/scratch/2026-12-23-t003/acc.py dl-link · ok exit 0 en 25.1 s · run
+
+- accept: 950d9ad8 · 47c967a2 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py net-notice · ok exit 0 en 25.7 s · run
+
+- accept: 950d9ad8 · b11c2cd9 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py workspace · ok exit 0 en 1.5 s · run
+
+- accept: 950d9ad8 · 7cd9da77 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py persist · ok exit 0 en 23.6 s · run
+
+- accept: 950d9ad8 · 6c480968 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py clamp · ok exit 0 en 61.0 s · run
+
+- accept: 950d9ad8 · d8e8bb1d · python -X utf8 F:/scratch/2026-12-23-t003/acc.py generate · ok exit 0 en 55.2 s · run
+
+- accept: 950d9ad8 · dbd380f5 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py blocks · ok exit 0 en 3.1 s · run
+
+- accept: 950d9ad8 · 9327f2fb · python -X utf8 F:/scratch/2026-12-23-t003/acc.py ui · ok exit 0 en 27.8 s · run
+
+- accept: 950d9ad8 · 481730f3 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py offline-example · ok exit 0 en 13.5 s · run
+
+- accept: 950d9ad8 · 8abcf3a6 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py exe · ok exit 0 en 16.0 s · run
+
+- accept: 950d9ad8 · 51bd023c · sh -c python -X utf8 F:/scratch/2026-12-23-t003/acc.py limit-ui && python -X utf8 F:/scratch/2026-12-23-t003/acc.py limit · ok exit 0 en 31.1 s · run
