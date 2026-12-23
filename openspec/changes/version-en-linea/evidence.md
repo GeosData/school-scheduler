@@ -4,3 +4,12 @@
 - tests: b6f1fa7f · python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider · ok exit 0 en 9.1 s · run
 
 - checks: b6f1fa7f · engine-tests ok, web-build ok · ok exit 0 en 24.1 s · run
+
+- tests: 17fa057c · python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider · ok exit 0 en 4.3 s · run
+
+- checks: 17fa057c · engine-tests ok, web-build ok · ok exit 0 en 7.2 s · run
+
+- tests: 86ca5191 · python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider · ok exit 0 en 4.5 s · run
+
+- checks: 86ca5191 · engine-tests ok, web-build ok · ok exit 0 en 8.7 s · run
+- review: 86ca519 · solution-reviewer x2 (17fa057 y fix posterior) · ok, sin graves abiertos, control 8/15; aceptado: XFF real, pruebas de la web y revisión de UI se comprueban en QA (accept con navegador y ui-reviewer); solve sin cota total de memoria más allá de los topes de tamaño (riesgo estimado, se mide en QA)
