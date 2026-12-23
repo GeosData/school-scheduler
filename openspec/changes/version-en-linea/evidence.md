@@ -12,7 +12,6 @@
 - tests: 86ca5191 · python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider · ok exit 0 en 4.5 s · run
 
 - checks: 86ca5191 · engine-tests ok, web-build ok · ok exit 0 en 8.7 s · run
-- review: 86ca519 · solution-reviewer x2 (17fa057 y fix posterior) · ok, sin graves abiertos, control 8/15; aceptado: XFF real, pruebas de la web y revisión de UI se comprueban en QA (accept con navegador y ui-reviewer); solve sin cota total de memoria más allá de los topes de tamaño (riesgo estimado, se mide en QA)
 
 - tests: 25f2483b · sh -c python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider && cd web && npm test · ok exit 0 en 73.5 s · run
 
@@ -33,3 +32,16 @@
 - checks: b230ec5d · engine-tests ok, web-build ok · ok exit 0 en 7.3 s · run
 - ui: 2026-12-23 · ui-reviewer sobre b01a293 con capturas del recorrido · sin bloqueantes; medias (pie 10 px, toast sobre Guía, «Guardar copia» del ejemplo con proyecto dañado) corregidas en 51762eb con prueba
 - deploy-api: 51762eb · make deploy-api a Cloud Run (run.app, revisión 00001) · ok /livez 200, /api/workspace 404, solve config.example 200 en 30,8 s, traceback del 500 en el log; tarea 1.3 comprobada por Cloud Build
+
+- tests: 9b65f5e4 · sh -c python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider && cd web && npm test · falla exit 1 en 14.4 s · run
+
+- checks: 9b65f5e4 · engine-tests ok, web-build ok · ok exit 0 en 10.8 s · run
+
+- tests: e58dcf52 · sh -c python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider && cd web && npm test · ok exit 0 en 13.8 s · run
+
+- checks: e58dcf52 · engine-tests ok, web-build ok · ok exit 0 en 9.8 s · run
+
+- tests: 62e03693 · sh -c python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider && cd web && npm test · ok exit 0 en 20.3 s · run
+
+- checks: 62e03693 · engine-tests ok, web-build ok · ok exit 0 en 13.2 s · run
+- review: 62e0369 · solution-reviewer (cierre sobre e58dcf5 + 62e0369) · ok, sin graves, control 15/15; acepta 1 · arreglo de moveClass, bug previo necesario; acepta 3 · defaults muertos en api/main.py:58; acepta 5 · nombres de pruebas en español; acepta 6 · XFF real y memoria solo se miden en el dominio, se comprueban en accept; acepta 14 · commits ya publicados que mezclan arreglos; 7 no aplica, sin migración. Bugs menores aparte: copia vieja con dos daños y sin cuota, dos btn-primary juntos
