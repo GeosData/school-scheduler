@@ -18,3 +18,12 @@
 
 - checks: 25f2483b · engine-tests ok, web-build ok · ok exit 0 en 51.3 s · run
 - ui: 2026-12-23 · ui-reviewer sobre 86ca519 · 2 bloqueantes y 5 altas; corregidas en 25f2483 (estado de guardado, banner cerrable arriba, elección clara en línea/descargable, CTA final, títulos)
+
+- tests: 999c4963 · sh -c python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider && cd web && npm test · ok exit 0 en 13.1 s · run
+
+- checks: 999c4963 · engine-tests ok, web-build ok · ok exit 0 en 12.7 s · run
+- walkthrough: b01a293 · playwright sin ventana sobre build VITE_ONLINE=1 + API local · ok primer uso con guía y textos en línea; Generar con el ejemplo: óptimo en 20,2 s, 0 huecos, «Horario listo»; recarga conserva y «Guardado ✓»; hs_workspace dañado: aviso, copia apartada, botón de descarga y «Copia dañada» persistente tras Cerrar; 0 errores de consola en escritorio y móvil. Capturas: F:/scratch/2026-12-23-t003/walk/. Fuera: en móvil el menú ocupa la pantalla (ya pasaba antes)
+
+- tests: b01a2933 · sh -c python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider && cd web && npm test · ok exit 0 en 23.3 s · run
+
+- checks: b01a2933 · engine-tests ok, web-build ok · ok exit 0 en 19.3 s · run
