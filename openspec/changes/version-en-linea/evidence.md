@@ -75,3 +75,8 @@
 
 - checks: 5f839b55 · engine-tests ok, web-build ok · ok exit 0 en 10.6 s · run
 - review: 5f839b5 · solution-reviewer (cierre sobre e58dcf5 + 62e0369, delta hasta 5f839b5) · ok, sin errores, control 15/15; acepta 1 · arreglo de moveClass, bug previo necesario; acepta 3 · defaults muertos en api/main.py:58; acepta 5 · nombres de pruebas en español; acepta 6 · XFF y memoria medidos en el dominio (líneas load y accept); acepta 14 · commits publicados que mezclan arreglos; 7 no aplica. El delta 5f839b5 es un enlace de texto y una frase, con prueba por modo
+
+- accept: 55b6507c · 15d3473d · python -X utf8 F:/scratch/2026-12-23-t003/acc.py dl-link · falla exit 1 en 42.9 s · run
+
+- accept: 55b6507c · 47c967a2 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py net-notice · ok exit 0 en 17.7 s · run
+- deploy: 5f839b5 · make deploy-web (bcf9d5c9.school-scheduler-4f4.pages.dev → school-scheduler.geosdata.com); API sin cambios desde 62e0369 (revisión 00002-2dl) · ok dominio 200
