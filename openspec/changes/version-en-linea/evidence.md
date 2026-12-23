@@ -104,5 +104,6 @@
 - accept: 950d9ad8 · 51bd023c · sh -c python -X utf8 F:/scratch/2026-12-23-t003/acc.py limit-ui && python -X utf8 F:/scratch/2026-12-23-t003/acc.py limit · ok exit 0 en 31.1 s · run
 
 - accept: 398f7d75 · e02164c6 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py landing · ok exit 0 en 1.4 s · run
-- deploy: 2026-12-23 · make deploy (landing horarios-escolares, d972baa4) con el sí de Josse · ok accept e02164c6
+- deploy: 5f839b5 · make deploy (landing horarios-escolares, d972baa4) con el sí de Josse · ok accept e02164c6
 - lesson: 2026-12-23 · el CNAME de Pages se apuntó a un subdominio supuesto, y la spec no pedía que la versión en línea enlazara al descargable ni avisara que necesita internet · ok regla en la skill cf-pages-deploy (agent-kit 1dac9bc); escenarios nuevos 15d3473d y 47c967a2 con prueba por modo en App.test.jsx
+- validate: 5f839b5 · validador independiente (Sonnet, solo lectura) con el pedido, la spec y el dominio en vivo, tras las correcciones · ok cumple: landing con los dos caminos, en línea OPTIMAL en 29,8 s y conserva al recargar sin /api/workspace, enlace al descargable, aviso de internet, ~110 MB, /descargar 206 de 112.130.571 bytes. Fuera del alcance: renombrar un docente no actualiza sus cargas (T-011)

@@ -79,3 +79,10 @@ Protocolo: `docs/status-protocol.md` del vault. Origen: triage de proyectos `F:\
 - verified: 2026-12-23
 - evidence: api/main.py; landing/src/pages/index.astro:23
 - verify: grep sin /api/example en api/ o con consumidor; JSON-LD incluye la versión web
+
+## T-011 · Renombrar un docente deja sus cargas con el nombre viejo
+- status: open
+- owner: claude
+- verified: 2026-12-23
+- evidence: validación de version-en-linea: tras renombrar Mat-1 en Docentes, Generar dice «Todos caben» y el solve responde que una carga usa «Mat-1», que no está en Docentes. No se comprobó si el .exe hace lo mismo (comparte la web)
+- verify: renombrar un docente actualiza sus cargas, o el chequeo previo a Generar lo avisa
