@@ -44,7 +44,6 @@
 - tests: 62e03693 · sh -c python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider && cd web && npm test · ok exit 0 en 20.3 s · run
 
 - checks: 62e03693 · engine-tests ok, web-build ok · ok exit 0 en 13.2 s · run
-- review: 62e0369 · solution-reviewer (cierre sobre e58dcf5 + 62e0369) · ok, sin graves, control 15/15; acepta 1 · arreglo de moveClass, bug previo necesario; acepta 3 · defaults muertos en api/main.py:58; acepta 5 · nombres de pruebas en español; acepta 6 · XFF real y memoria solo se miden en el dominio, se comprueban en accept; acepta 14 · commits ya publicados que mezclan arreglos; 7 no aplica, sin migración. Bugs menores aparte: copia vieja con dos daños y sin cuota, dos btn-primary juntos
 - deploy: 9c71d7a · make deploy-api (revisión 00002-2dl) + make deploy-web a Pages school-scheduler (school-scheduler-4f4.pages.dev) · ok run.app /livez 200 y 400 con claves faltantes; pages.dev 200; dominios creados (CNAME api→ghs DNS-only + domain mapping; CNAME web→school-scheduler-4f4.pages.dev proxied + dominio Pages), certificados en emisión
 
 - accept: 4ceab214 · b11c2cd9 · python -X utf8 F:/scratch/2026-12-23-t003/acc.py workspace · ok exit 0 en 4.7 s · run
@@ -71,3 +70,8 @@
 - errors: 2026-12-23 · gcloud logging read revisión 00002-2dl, severity>=ERROR o status>=500 · ok 0 errores de la app; 1 solo 500 de Cloud Run («waiting too long for an available instance») provocado por la prueba de 3 solves simultáneos
 - load: 2026-12-23 · F:/scratch/2026-12-23-t003/load.py en el dominio · 3 a la vez: 2 FEASIBLE (6,2 s y 16,7 s), el 3.º recibe un 500 de Cloud Run sin CORS a los 10,9 s, y la web muestra «servidor ocupado»; aceptado con max-instances 2 sin tráfico, subir si crece el uso. Límite: 32 pedidos con X-Forwarded-For falso contaron para la IP real; el contador es por instancia (tras el 429, otros pedidos dan 200 o 429 según la instancia), así que el tope real es de hasta 60 por hora; la spec se corrigió a eso
 - validate: 62e0369 · validador independiente (Sonnet, solo lectura) con el pedido, la spec y QA · ok cumple en línea (32 s, recarga conserva, 0 choques) y el descargable sigue en /descargar; la spec no recogía el enlace al descargable desde la app ni el aviso de que generar necesita internet, y la landing decía ~80 MB (el exe pesa 112 MB): vuelta a implementar con 2 escenarios nuevos
+
+- tests: 5f839b55 · sh -c python -m pytest -q api/test_main.py test_engine.py -p no:cacheprovider && cd web && npm test · ok exit 0 en 20.1 s · run
+
+- checks: 5f839b55 · engine-tests ok, web-build ok · ok exit 0 en 10.6 s · run
+- review: 5f839b5 · solution-reviewer (cierre sobre e58dcf5 + 62e0369, delta hasta 5f839b5) · ok, sin errores, control 15/15; acepta 1 · arreglo de moveClass, bug previo necesario; acepta 3 · defaults muertos en api/main.py:58; acepta 5 · nombres de pruebas en español; acepta 6 · XFF y memoria medidos en el dominio (líneas load y accept); acepta 14 · commits publicados que mezclan arreglos; 7 no aplica. El delta 5f839b5 es un enlace de texto y una frase, con prueba por modo
