@@ -59,7 +59,7 @@ async def do_solve(request: Request):
             groups = cfg.get("groups", [])
             subjects = cfg.get("subjects", {})
             periods = cfg.get("periodsPerDay", 0)
-            if isinstance(periods, bool) or not isinstance(periods, (int, float, str)) or int(periods) != float(periods):
+            if isinstance(periods, bool) or not isinstance(periods, int):
                 raise ValueError
             if not isinstance(days, list) or not isinstance(tasks, list) or not isinstance(teachers, dict) or not isinstance(groups, list) or not isinstance(subjects, dict):
                 raise ValueError

@@ -37,6 +37,7 @@ export const useStore = create((set, get) => ({
   toasts: [],
   lastSaved: null,
   storageError: "",
+  loadFailed: false,
   view: "inicio",
   tutorial: typeof localStorage !== "undefined" && !localStorage.getItem("hs_tutorial_seen"),
 
@@ -71,7 +72,7 @@ export const useStore = create((set, get) => ({
     return true;
   },
   saveWorkspace: async () => {
-    if (!get().hydrated) return;
+    if (!get().hydrated || get().loadFailed) return;
     try {
       const data = get().buildWorkspace();
       if (ONLINE) localStorage.setItem("hs_workspace", JSON.stringify(data));
@@ -95,7 +96,10 @@ export const useStore = create((set, get) => ({
           if (!get().restoreWorkspace(data)) throw new Error("formato de proyecto inválido");
           return true;
         } catch (e) {
-          localStorage.setItem("hs_workspace_corrupt", raw);
+          try { localStorage.setItem("hs_workspace_corrupt", raw); } catch (copyError) {
+            set({ loadFailed: true, storageError: "Tu proyecto guardado en este navegador está dañado y no se pudo apartar una copia. No guardaremos nada encima: abre una copia guardada para seguir." });
+            return false;
+          }
           localStorage.removeItem("hs_workspace");
           set({ storageError: "Tu proyecto guardado en este navegador estaba dañado. Cargamos el ejemplo; la copia dañada quedó guardada aparte." });
           return false;
@@ -109,7 +113,7 @@ export const useStore = create((set, get) => ({
       if (!get().restoreWorkspace(data)) throw new Error("formato de proyecto inválido");
       return true;
     } catch (e) {
-      set({ storageError: `No se pudo cargar el proyecto (${e.message}). Recupera una copia guardada o revisa el almacenamiento y recarga.` });
+      set({ loadFailed: true, storageError: `No se pudo cargar el proyecto (${e.message}). No guardaremos nada encima: abre una copia guardada o recarga para intentar de nuevo.` });
       return false;
     }
   },
@@ -125,7 +129,7 @@ export const useStore = create((set, get) => ({
   importProject: async (file) => {
     try {
       const ok = get().restoreWorkspace(JSON.parse(await file.text()));
-      if (ok) { set({ storageError: "" }); await get().saveWorkspace(); if (!get().storageError) get().pushToast("Proyecto abierto", "ok"); }
+      if (ok) { set({ storageError: "", loadFailed: false }); await get().saveWorkspace(); if (!get().storageError) get().pushToast("Proyecto abierto", "ok"); }
       else get().pushToast("El archivo no es un proyecto válido", "error");
       return ok;
     } catch (e) { get().pushToast("No se pudo abrir el archivo", "error"); return false; }
@@ -229,15 +233,15 @@ export const useStore = create((set, get) => ({
   },
 
   async solve(timeLimit = 30, _retried = false) {
-    set({ solving: true, error: "", result: null });
+    set({ solving: true, error: "" });
     const cfg = get().buildConfig();
     cfg._timeLimit = timeLimit;
     try {
       const data = await (await fetch(API + "/api/solve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) })).json();
       if (data.status === "LIMIT") set({ error: data.message, solving: false });
-      else if (data.status === "INVALID") set({ error: data.message + "\n• " + (data.problems || []).join("\n• "), solving: false });
+      else if (data.status === "INVALID") set({ result: null, error: data.message + "\n• " + (data.problems || []).join("\n• "), solving: false });
       else if (data.status === "TIMEOUT" && !_retried) { get().pushToast("El horario está ajustado, reintentando…", "info"); return get().solve(Math.round(timeLimit * 1.7), true); }
-      else if (data.status === "INFEASIBLE" || data.status === "ERROR" || data.status === "TIMEOUT") set({ error: data.message || "No se pudo generar.", solving: false });
+      else if (data.status === "INFEASIBLE" || data.status === "ERROR" || data.status === "TIMEOUT") set({ result: null, error: data.message || "No se pudo generar.", solving: false });
       else { set({ result: data, solving: false, view: "horario" }); get().pushToast("Horario listo", "ok"); }
     } catch (e) {
       set({ error: ONLINE ? "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo." : "No se pudo conectar con el motor de horarios. Revisa que la aplicación siga abierta e inténtalo de nuevo.", solving: false });
