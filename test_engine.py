@@ -104,3 +104,19 @@ def test_validate_catches_overloaded_group():
     bad["periodsPerDay"] = 2  # 10 franjas, pero un grupo tiene 13 horas
     problems = validate(bad)
     assert any("horas semanales" in p for p in problems), problems
+
+
+def test_validate_catches_blocks_that_do_not_fit_between_breaks():
+    bad = dict(CFG)
+    bad["teachers"] = {**CFG["teachers"], "Prof-Bloques": {"notAfterPeriod": 4}}
+    bad["groups"] = CFG["groups"] + ["B-1", "B-2", "B-3", "B-4"]
+    bad["tasks"] = CFG["tasks"] + [
+        {"teacher": "Prof-Bloques", "subject": "Matematicas", "group": g, "weekly": 5}
+        for g in ["B-1", "B-2", "B-3", "B-4"]
+    ]
+    problems = validate(bad)
+    assert any("Prof-Bloques" in p and "bloques de 2" in p for p in problems), problems
+
+
+def test_validate_accepts_blocks_that_fit():
+    assert not any("bloques de" in p for p in validate(CFG)), validate(CFG)

@@ -46,6 +46,19 @@ def validate(cfg):
         if avail and tload.get(tname, 0) > avail:
             add(f"El docente «{tname}» tiene {tload.get(tname)} horas asignadas pero solo {avail} disponibles (por su tope de horario). Baja su carga o sube su tope.")
 
+    segments = build_segments(P, set(cfg.get("breakAfterPeriods", [])))
+    for tname, te in teachers.items():
+        lengths = []
+        for t in cfg.get("tasks", []):
+            if t.get("teacher") == tname and t.get("subject") in subjects:
+                lengths += sessions_of(int(t.get("weekly", 0) or 0), subjects[t["subject"]].get("block", 0))
+        for L in sorted({n for n in lengths if n > 1}):
+            needed = sum(1 for n in lengths if n >= L)
+            usable = [sum(1 for p in seg if teacher_available(te, p)) for seg in segments]
+            fit = len(days) * sum(u // L for u in usable)
+            if needed > fit:
+                add(f"El docente «{tname}» necesita {needed} bloques de {L} horas seguidas, pero entre los descansos y su tope de horario solo caben {fit} por semana. Mueve un descanso, sube su tope o reparte su carga.")
+
     return problems
 
 
