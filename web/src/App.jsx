@@ -115,7 +115,7 @@ export default function App() {
       </nav>
       <main className="p-5 md:p-8">
         <div className="mx-auto max-w-4xl">
-          {storageError && <div role="alert" className="no-print mb-5 rounded-xl border border-danger bg-white p-4 text-sm text-danger"><p>{storageError}</p><div className="mt-3 flex flex-wrap gap-3">{hasDamaged && <button className="btn btn-primary" onClick={exportDamagedCopy}>Descargar la copia dañada</button>}{loadFailed ? <button className={hasDamaged ? "btn btn-ghost" : "btn btn-primary"} onClick={() => location.reload()}>Recargar</button> : !hasDamaged && <button className="btn btn-primary" onClick={exportProject}>Guardar copia</button>}<button className="btn btn-ghost" onClick={dismissStorageError}>Cerrar</button></div></div>}
+          {storageError && <div role="alert" className="no-print mb-5 rounded-xl border border-danger bg-white p-4 text-sm text-danger"><p>{storageError}</p><div className="mt-3 flex flex-wrap gap-3">{hasDamaged && <button className="btn btn-primary" onClick={exportDamagedCopy}>Descargar la copia dañada</button>}{loadFailed ? <button className={hasDamaged ? "btn btn-ghost" : "btn btn-primary"} onClick={() => location.reload()}>Recargar</button> : (!hasDamaged || saveFailed) && <button className="btn btn-primary" onClick={exportProject}>Guardar copia</button>}<button className="btn btn-ghost" onClick={dismissStorageError}>Cerrar</button></div></div>}
           <Active />
           {next && (
             <div className="mt-5 flex justify-end">

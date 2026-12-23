@@ -218,6 +218,24 @@ describe("solve and example", () => {
     expect(s.getState().result).toBeNull();
   });
 
+  it.each(["INFEASIBLE", "ERROR", "TIMEOUT"])("clears the previous result for %s", async (status) => {
+    const s = await store(true);
+    s.setState({ result: { status: "OPTIMAL" } });
+    fetch.mockResolvedValue(response(200, { status, message: "Intenta de nuevo" }));
+    await s.getState().solve();
+    expect(fetch).toHaveBeenCalledTimes(status === "TIMEOUT" ? 2 : 1);
+    expect(s.getState().result).toBeNull();
+    expect(s.getState().error).toBe("Intenta de nuevo");
+  });
+
+  it.each([[false, "Parece que no tienes conexión a internet. Revisa tu conexión e inténtalo de nuevo."], [true, "No pudimos conectar con el servidor. Puede estar ocupado: intenta de nuevo en un momento."]])("reports connection state %s", async (online, message) => {
+    vi.stubGlobal("navigator", { onLine: online });
+    const s = await store(true);
+    fetch.mockRejectedValueOnce(new Error("network"));
+    await s.getState().solve();
+    expect(s.getState().error).toBe(message);
+  });
+
   it("keeps the previous result when the connection fails", async () => {
     const s = await store(true);
     const previous = { status: "OPTIMAL" };
@@ -238,13 +256,13 @@ describe("solve and example", () => {
     expect(new URL(reportUrl()).searchParams.get("m")).toBe(mode);
   });
 
-  it("clears the damaged copy after a successful import", async () => {
+  it("keeps the damaged copy after a successful import", async () => {
     const s = await store(true);
     s.setState({ hydrated: true });
     storage.setItem("hs_workspace_corrupt", "bad");
     const project = s.getState().buildWorkspace();
     expect(await s.getState().importProject({ text: async () => JSON.stringify(project) })).toBe(true);
-    expect(storage.getItem("hs_workspace_corrupt")).toBeNull();
+    expect(storage.getItem("hs_workspace_corrupt")).toBe("bad");
   });
 
   it.each(["", "{bad", "{}"])("reports invalid imports and keeps the damaged copy: %j", async (raw) => {

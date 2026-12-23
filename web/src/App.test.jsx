@@ -58,6 +58,16 @@ describe("estado del proyecto", () => {
     expect(URL.createObjectURL).toHaveBeenCalledOnce();
   });
 
+  it("ofrece ambas copias si falla el guardado y hay datos dañados", () => {
+    localStorage.setItem("hs_workspace_corrupt", "dañado");
+    useStore.setState({ saveFailed: true, storageError: "No se pudo guardar" });
+    render(<App />);
+    const buttons = within(screen.getByRole("alert")).getAllByRole("button");
+    expect(buttons.map((button) => button.textContent)).toEqual(["Descargar la copia dañada", "Guardar copia", "Cerrar"]);
+    fireEvent.click(buttons[1]);
+    expect(URL.createObjectURL).toHaveBeenCalledOnce();
+  });
+
   it("muestra el guardado normal sin alerta", () => {
     useStore.setState({ lastSaved: "10:30", loadFailed: false, saveFailed: false, storageError: "" });
     render(<App />);
@@ -106,5 +116,15 @@ describe("textos por modo", () => {
     expect(screen.getAllByText(expected).length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText(absent)).toBeNull();
     vi.unstubAllEnvs();
+  });
+
+  it("hidrata y guarda aunque cargar el proyecto falle", async () => {
+    const loadWorkspace = vi.fn().mockRejectedValue(new Error("falla"));
+    const loadExample = vi.fn().mockResolvedValue(true);
+    const saveWorkspace = vi.fn();
+    useStore.setState({ hydrated: false, loadWorkspace, loadExample, saveWorkspace });
+    render(<App />);
+    await waitFor(() => expect(saveWorkspace).toHaveBeenCalledOnce());
+    expect(useStore.getState().hydrated).toBe(true);
   });
 });
