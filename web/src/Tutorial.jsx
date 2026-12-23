@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useStore } from "./store";
+import { ONLINE, useStore } from "./store";
 
 const STEPS = [
   {
     title: "Bienvenido a Horarios Escolares",
-    body: "Arma el horario de tu colegio sin choques y sin pelear con Excel. Todo corre en tu computador, sin internet. Te muestro el flujo en 30 segundos.",
+    body: `Arma el horario de tu colegio sin choques y sin pelear con Excel. ${ONLINE ? "Funciona en el navegador, sin instalar nada. Tu trabajo se guarda en este navegador." : "Todo corre en tu computador, sin internet."} Te muestro el flujo en 30 segundos.`,
   },
   {
     title: "Paso 1 · Carga los datos",

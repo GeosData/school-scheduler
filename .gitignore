@@ -13,3 +13,4 @@ build/
 *.spec
 horarios.db
 .wrangler/
+web/dist-online/

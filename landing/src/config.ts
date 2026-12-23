@@ -6,13 +6,14 @@ export const product = {
   site: 'https://horarios-escolares.geosdata.com',
   version: '1.0.0',
 
-  title: 'Generador de horarios escolares gratis, sin internet | Horarios Escolares',
+  title: 'Generador de horarios escolares gratis, en línea o sin internet | Horarios Escolares',
   description:
-    'Programa gratis para armar el horario de tu colegio sin choques y sin pelear con Excel. Funciona sin internet, sin instalar nada. Preescolar, primaria y secundaria según el MEN. Exporta a imagen e imprime.',
+    'Arma gratis el horario de tu colegio sin choques y sin pelear con Excel. Úsalo en línea sin instalar nada o descárgalo para trabajar sin internet. Preescolar, primaria y secundaria según el MEN.',
 
+  onlineUrl: 'https://school-scheduler.geosdata.com',
   downloadUrl: '/descargar', // redirige (public/_redirects) al .exe de la release
   reportUrl: '/reportar',
-  exeSize: '~80 MB',
+  exeSize: '~110 MB',
 
   brand: 'Geosdata',
   brandUrl: 'https://geosdata.com',

@@ -29,6 +29,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .brand .mark svg{width:20px;height:20px}
 .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted);font-weight:500}
 .nav-links a:hover{color:var(--ink)}
+.nav-links .btn-primary:hover{color:#fff}
 @media(max-width:760px){.nav-links a:not(.btn){display:none}}
 
 .hero{padding:70px 0 40px;background:radial-gradient(1200px 500px at 80% -10%,#eaf0fe 0,transparent 60%)}
@@ -36,7 +37,13 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
 h1 .hl{color:var(--primary)}
 .lead{margin-top:20px;font-size:19px;color:var(--muted);max-width:32ch}
-.cta-row{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.choice-cards{margin-top:30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.choice-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.choice-card h2{font-size:17px;line-height:1.3}
+.choice-card p{font-size:14px;color:var(--muted);flex:1}
+.choice-card .btn{font-size:14px;padding:12px 16px}
+.choice-link{display:inline-block;margin-top:16px;color:var(--primary-dark);text-decoration:underline}
+@media(max-width:760px){.choice-cards{grid-template-columns:1fr}}
 .trust{margin-top:20px;display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted)}
 .trust span{display:inline-flex;align-items:center;gap:7px}
 .trust svg{width:17px;height:17px;color:var(--accent)}
@@ -106,6 +113,8 @@ details p{padding:0 0 18px;color:var(--muted);font-size:15.5px}
 .final p{margin:14px auto 28px;color:#d4defb;font-size:18px;max-width:46ch}
 .final .btn-primary{background:#fff;color:var(--primary-dark);box-shadow:0 12px 30px -14px rgba(0,0,0,.5)}
 .final .btn-primary:hover{background:#eef3ff}
+.final .btn-ghost{background:transparent;border-color:#fff;color:#fff}
+.final .btn-ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
 .final small{display:block;margin-top:16px;color:#b9c6ef;font-size:13px}
 
 footer{padding:40px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}

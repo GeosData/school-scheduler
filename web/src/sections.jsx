@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useStore, reportUrl } from "./store";
+import { ONLINE, useStore, reportUrl } from "./store";
 
 function ReportLink({ error }) {
   return (
@@ -47,7 +47,7 @@ export function Inicio() {
   return (
     <section className="card">
       <h2 className="text-2xl font-bold">Genera el horario de tu colegio</h2>
-      <p className="mt-1 text-muted">Sin choques y sin pelear con Excel. Todo corre en tu computador, sin internet.</p>
+      <p className="mt-1 text-muted">Sin choques y sin pelear con Excel. {ONLINE ? "Funciona en el navegador, sin instalar nada. Tu trabajo se guarda en este navegador." : "Todo corre en tu computador, sin internet."}</p>
       <div className="my-6 space-y-4">
         <Step n={1} title="Carga los datos del colegio">Docentes, materias, salones, grupos y las cargas académicas. Desde un Excel o a mano, en las secciones del menú.</Step>
         <Step n={2} title="Ajusta las reglas (opcional)">Descansos, materias por bloque y preferencias, como docentes sin huecos o materias pesadas temprano.</Step>
@@ -60,7 +60,7 @@ export function Inicio() {
           <button className="btn btn-ghost" onClick={() => setView("importar")}>Cargar mis datos (Excel)</button>
         </div>
         {solving && <p className="mt-3 flex items-center gap-2 text-sm text-muted"><span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-primary" /> Armando el horario sin choques, unos segundos…</p>}
-        {error && <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-ink"><p className="whitespace-pre-line">{error}</p><ReportLink error={error} /></div>}
+        {error && <div role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-ink"><p className="whitespace-pre-line">{error}</p><ReportLink error={error} /></div>}
         {!subjects.length && !error && <p className="mt-3 text-sm text-muted">Cargando el colegio de ejemplo…</p>}
       </div>
     </section>
@@ -392,7 +392,7 @@ export function Generar() {
 
   return (
     <section className="card">
-      <Head title="Generar horario" hint="Antes de generar, la app revisa que la carga cuadre con la jornada y que ningún docente supere su horario disponible. El botón se activa solo cuando todo cuadra." />
+      <Head title="Generar horario" hint={"Antes de generar, la app revisa que la carga cuadre con la jornada y que ningún docente supere su horario disponible. El botón se activa solo cuando todo cuadra." + (ONLINE ? " Para generar se necesita internet: los datos del colegio van a nuestro servidor solo para armar el horario y no se guardan allí." : "")} />
 
       {!hasData ? (
         <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
@@ -448,7 +448,7 @@ export function Generar() {
       {hasData && !ready && <p className="mt-2 text-sm text-danger">Corrige los puntos en rojo para poder generar.</p>}
       {solving && <p className="mt-3 flex items-center gap-2 text-sm text-muted"><span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-primary" /> Armando el horario sin choques, esto puede tomar unos segundos…</p>}
       {error && (
-        <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-ink"><p className="whitespace-pre-line">{error}</p><ReportLink error={error} /></div>
+        <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-ink"><p className="whitespace-pre-line">{error}</p><ReportLink error={error} /></div>
       )}
       {result && !error && (
         <div className="mt-4 rounded-xl border border-line bg-[#f4fbf6] p-4 text-sm">

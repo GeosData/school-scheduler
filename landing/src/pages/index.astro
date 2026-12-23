@@ -6,13 +6,13 @@ import coordinadora from '../assets/coordinadora.jpg';
 import docentes2 from '../assets/docentes2.jpg';
 
 const faqs = [
-  { q: '¿Es realmente gratis?', a: 'Sí. Descargas el programa y lo usas sin costo ni licencia. No pide tarjeta ni registro.' },
-  { q: '¿Necesito internet para usarlo?', a: 'No. Todo corre en tu computador. Puedes armar el horario del colegio sin conexión, y los datos nunca salen de tu equipo.' },
-  { q: '¿Tengo que instalar algo complicado?', a: 'No. Es un solo archivo. Lo descargas, lo abres y se abre en tu navegador. No necesitas instalar Python ni ningún programa aparte.' },
+  { q: '¿Es realmente gratis?', a: 'Sí. Úsalo en línea o descárgalo sin costo ni licencia. No pide tarjeta ni registro.' },
+  { q: '¿Necesito internet para usarlo?', a: 'Para la versión en línea, sí; tu trabajo se guarda en tu navegador y el servidor no guarda los datos. El descargable funciona sin conexión y los datos nunca salen de tu equipo.' },
+  { q: '¿Tengo que instalar algo complicado?', a: 'No. Úsalo en línea sin instalar nada, o descarga un solo archivo para Windows y ábrelo en tu navegador.' },
   { q: '¿Sirve para preescolar, primaria y secundaria?', a: 'Sí. Cada nivel maneja su propia jornada, sus áreas y sus intensidades horarias según el MEN (20 horas en preescolar, 25 en primaria, 30 en secundaria), y todo es configurable.' },
   { q: '¿Puedo cargar mis datos desde Excel?', a: 'Sí. Descargas un archivo base ya lleno con el ejemplo, reemplazas los datos con los de tu colegio y lo subes. Cada hoja llena una sección.' },
   { q: '¿Windows me muestra una advertencia al abrirlo?', a: 'Es normal en programas nuevos: Windows muestra "Windows protegió tu PC". Pulsa "Más información" y luego "Ejecutar de todos modos". Es seguro y la advertencia solo aparece la primera vez.' },
-  { q: '¿En qué sistema funciona?', a: 'En Windows. Si usas otro sistema, escríbenos y te contamos las opciones.' },
+  { q: '¿En qué sistema funciona?', a: 'La versión en línea funciona en cualquier sistema con navegador. El descargable es para Windows.' },
 ];
 
 const softwareLd = {
@@ -52,7 +52,7 @@ const faqLd = {
         <a href="#features">Qué hace</a>
         <a href="#como">Cómo funciona</a>
         <a href="#faq">Preguntas</a>
-        <a class="btn btn-primary" href={product.downloadUrl} style="padding:10px 18px;font-size:15px">Descargar gratis</a>
+        <a class="btn btn-primary" href={product.onlineUrl} style="padding:10px 18px;font-size:15px">Úsalo en línea</a>
       </div>
     </div>
   </nav>
@@ -60,18 +60,16 @@ const faqLd = {
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow">Gratis · Sin internet · Windows</span>
+        <span class="eyebrow">Gratis · En línea o sin internet</span>
         <h1>Arma el horario de tu colegio <span class="hl">sin choques</span>, en minutos.</h1>
         <p class="lead">Carga docentes, materias, salones y cargas académicas. El programa genera el horario completo, sin cruces y respetando cada regla. Sin pelear con Excel.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href={product.downloadUrl}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
-            Descargar gratis
-          </a>
-          <a class="btn btn-ghost" href="#como">Ver cómo funciona</a>
+        <div class="choice-cards">
+          <div class="choice-card"><h2>En línea</h2><p>Ábrelo en el navegador, sin instalar nada. Gratis.</p><a class="btn btn-primary" href={product.onlineUrl}>Úsalo en línea</a></div>
+          <div class="choice-card"><h2>Descargable para Windows</h2><p>Funciona sin internet y los datos no salen de tu computador. Gratis.</p><a class="btn btn-ghost" href={product.downloadUrl}>Descárgalo gratis</a></div>
         </div>
+        <a class="choice-link" href="#como">Ver cómo funciona</a>
         <div class="trust">
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l6 6L20 6"/></svg> No necesita internet</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l6 6L20 6"/></svg> En línea o sin internet</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l6 6L20 6"/></svg> No instala nada raro</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l6 6L20 6"/></svg> Preescolar, primaria y secundaria</span>
         </div>
@@ -160,7 +158,7 @@ const faqLd = {
         <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><h3>Tres niveles del MEN</h3><p>Preescolar, primaria y secundaria, cada uno con su jornada, sus áreas y sus intensidades horarias. Todo configurable por institución.</p></div>
         <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l4.5-6 3.5 4 3-4L20 16"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg></div><h3>Exporta a imagen e imprime</h3><p>Descarga el horario como imagen para compartir por WhatsApp con cada docente, o imprímelo directo con las horas reales.</p></div>
         <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Ajuste manual</h3><p>¿Quieres mover una clase? Tócala y el programa te muestra en verde solo los espacios donde sí puede ir, sin romper nada.</p></div>
-        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M2 12h20"/><path d="M12 2a15 15 0 010 20 15 15 0 010-20z"/></svg></div><h3>100% en tu computador</h3><p>Funciona sin internet. Los datos del colegio nunca salen de tu equipo. Ábrelo una vez y úsalo todo el día.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M2 12h20"/><path d="M12 2a15 15 0 010 20 15 15 0 010-20z"/></svg></div><h3>En línea o en tu computador</h3><p>Úsalo en el navegador sin instalar nada, o descárgalo y trabaja sin internet: en el descargable, los datos del colegio nunca salen de tu equipo.</p></div>
       </div>
     </div>
   </section>
@@ -195,13 +193,11 @@ const faqLd = {
 
   <section class="pad wrap" id="descargar">
     <div class="final">
-      <h2>Descarga Horarios Escolares</h2>
-      <p>Arma el horario de tu colegio sin choques y sin pelear con Excel. Gratis, sin internet, sin complicaciones.</p>
-      <a class="btn btn-primary" href={product.downloadUrl}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
-        Descargar para Windows
-      </a>
-      <small>Archivo único · {product.exeSize} · No requiere instalación</small>
+      <h2>Arma el horario de tu colegio</h2>
+      <p>Sin choques y sin pelear con Excel. Gratis, en línea o descargable.</p>
+      <a class="btn btn-primary" href={product.onlineUrl}>Úsalo en línea</a>
+      <a class="btn btn-ghost" href={product.downloadUrl}>Descárgalo gratis</a>
+      <small>Descargable: archivo único · {product.exeSize} · Windows, sin instalación ni internet</small>
     </div>
   </section>
 
