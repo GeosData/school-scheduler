@@ -19,8 +19,8 @@ The online API SHALL cap each solve and the solves per IP.
 - **THEN** the solver runs with 60 s at most
 
 #### Scenario: Per-IP hourly limit
-- **WHEN** the same IP sends a 31st solve within one hour
-- **THEN** it gets 429 with status `LIMIT` and a Spanish message, and the online web shows that message without opening an empty timetable
+- **WHEN** the same IP keeps solving within one hour
+- **THEN** by its 61st solve at most (30 per instance, at most 2 instances, counted by the client IP Cloud Run appends, so a forged `X-Forwarded-For` does not reset it) it gets 429 with status `LIMIT` and a Spanish message, and the online web shows that message without opening an empty timetable
 
 ### Requirement: Online web generates a timetable
 The online web SHALL load the example and generate a timetable through the online API.
