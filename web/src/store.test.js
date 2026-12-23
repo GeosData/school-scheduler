@@ -78,6 +78,27 @@ describe("workspace", () => {
     expect(JSON.parse(storage.getItem("hs_workspace"))).toEqual(project);
   });
 
+  it("downloads the original when writing the damaged copy fails", async () => {
+    const s = await store(true);
+    const raw = "{broken";
+    storage.setItem("hs_workspace", raw);
+    const setItem = storage.setItem.getMockImplementation();
+    storage.setItem.mockImplementation((key, value) => {
+      if (key === "hs_workspace_corrupt") throw new Error("quota");
+      return setItem(key, value);
+    });
+    expect(await s.getState().loadWorkspace()).toBe(false);
+    expect(s.getState().loadFailed).toBe(true);
+    const anchor = { click: vi.fn() };
+    const createObjectURL = vi.fn(() => "blob:test");
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL: vi.fn() });
+    vi.stubGlobal("document", { createElement: vi.fn(() => anchor) });
+    s.getState().exportDamagedCopy();
+    expect(await createObjectURL.mock.calls[0][0].text()).toBe(raw);
+    expect(anchor.download).toBe("proyecto-danado.json");
+    expect(anchor.click).toHaveBeenCalledOnce();
+  });
+
   it("handles an empty online workspace", async () => {
     const s = await store(true);
     expect(await s.getState().loadWorkspace()).toBe(false);
