@@ -57,7 +57,7 @@ def validate(cfg):
             usable = [sum(1 for p in seg if teacher_available(te, p)) for seg in segments]
             fit = len(days) * sum(u // L for u in usable)
             if needed > fit:
-                add(f"El docente «{tname}» necesita {needed} bloques de {L} horas seguidas, pero entre los descansos y su tope de horario solo caben {fit} por semana. Mueve un descanso, sube su tope o reparte su carga.")
+                add(f"El docente «{tname}» necesita {needed} bloques de {L} horas seguidas o más, pero entre los descansos y su tope de horario solo caben {fit} por semana. Mueve un descanso, sube su tope o reparte su carga.")
 
     return problems
 
