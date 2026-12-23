@@ -47,6 +47,7 @@ export default function App() {
       }
     })();
   }, []);
+  const hasDamaged = typeof localStorage !== "undefined" && localStorage.getItem("hs_workspace_corrupt") !== null;
   const Active = SECTIONS[view];
   const idx = ORDER.indexOf(view);
   const next = idx >= 0 && idx < ORDER.length - 1 ? ORDER[idx + 1] : null;
@@ -99,10 +100,11 @@ export default function App() {
         <div className="mt-4 border-t border-line pt-3">
           <div className="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-muted">Proyecto</div>
           <div className="flex gap-3 px-1 text-xs text-muted">
-            <button className="hover:underline" onClick={exportProject}>Guardar copia</button>
-            <label className="cursor-pointer hover:underline">Abrir
-              <input type="file" accept=".json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importProject(f); e.target.value = ""; }} />
+            {!loadFailed && <button className="hover:underline" onClick={exportProject}>Guardar copia</button>}
+            <label className="cursor-pointer hover:underline focus-within:underline focus-within:outline focus-within:outline-2">Abrir
+              <input type="file" accept=".json" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) importProject(f); e.target.value = ""; }} />
             </label>
+            {hasDamaged && <button className="hover:underline" onClick={exportDamagedCopy}>Copia dañada</button>}
           </div>
           <div className={"mt-1 px-1 text-[10px] " + (loadFailed || saveFailed ? "text-danger" : "text-muted")}>{loadFailed ? "No se está guardando · abre una copia guardada" : saveFailed ? 'No se guardó · usa "Guardar copia"' : <>{lastSaved ? `Guardado ✓ ${lastSaved}` : "Se guarda solo."} · usa "Guardar copia" para respaldar.</>}</div>
           <a href={reportUrl()} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-1.5 px-1 text-[11px] text-muted hover:text-primary hover:underline">
@@ -113,7 +115,7 @@ export default function App() {
       </nav>
       <main className="p-5 md:p-8">
         <div className="mx-auto max-w-4xl">
-          {storageError && <div role="alert" className="no-print mb-5 rounded-xl border border-danger bg-white p-4 text-sm text-danger"><p>{storageError}</p><div className="mt-3 flex gap-3"><button className="btn btn-primary" onClick={exportProject}>Guardar copia</button>{localStorage.getItem("hs_workspace_corrupt") !== null && <button className="btn btn-ghost" onClick={exportDamagedCopy}>Descargar la copia dañada</button>}<button className="btn btn-ghost" onClick={dismissStorageError}>Cerrar</button></div></div>}
+          {storageError && <div role="alert" className="no-print mb-5 rounded-xl border border-danger bg-white p-4 text-sm text-danger"><p>{storageError}</p><div className="mt-3 flex flex-wrap gap-3">{hasDamaged && <button className="btn btn-primary" onClick={exportDamagedCopy}>Descargar la copia dañada</button>}{loadFailed ? <button className={hasDamaged ? "btn btn-ghost" : "btn btn-primary"} onClick={() => location.reload()}>Recargar</button> : <button className={hasDamaged ? "btn btn-ghost" : "btn btn-primary"} onClick={exportProject}>Guardar copia</button>}<button className="btn btn-ghost" onClick={dismissStorageError}>Cerrar</button></div></div>}
           <Active />
           {next && (
             <div className="mt-5 flex justify-end">
