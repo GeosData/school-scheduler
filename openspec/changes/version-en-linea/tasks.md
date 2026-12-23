@@ -2,7 +2,7 @@
 
 - [x] 1.1 `api/main.py` as design.md «API contract» (routes, 413, clamp, 500, /livez, CORS). Add `api/requirements-dev.txt` with `httpx` and `pytest`. Tests in `api/test_main.py` with FastAPI TestClient: 404 on `/api/workspace` and `/api/example`; clamp observed by monkeypatching `api.main.solve` (600 → 60, "abc" → 30, null → 30); 413 with a 1.1 MB body; 500 JSON when solve raises; a blocked config (the one in `test_engine.py::test_validate_catches_blocks_that_do_not_fit_between_breaks`) returns `INVALID` naming the teacher; CORS header present on a 429 with `CORS_ORIGINS` set. Verify: `python -m pytest -q api/test_main.py`.
 - [x] 1.2 Per-IP limit in `api/main.py` as design.md. Tests: 31st solve from the same last `X-Forwarded-For` → 429 `LIMIT`; a different IP passes; `INVALID` answers do not count. Verify: `python -m pytest -q api/test_main.py`.
-- [ ] 1.3 Root `Dockerfile` (python:3.12-slim; install `api/requirements.txt` with versions pinned to the local ones; copy `engine.py`, `api/`; `CMD uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8080}`) and `.dockerignore` (web, landing, node_modules, build, dist, *.db, *.exe). Verify: Cloud Build builds the image in `make deploy-api` and `curl -s <run.app URL>/livez` answers 200 (local Docker daemon is off on this machine).
+- [x] 1.3 Root `Dockerfile` (python:3.12-slim; install `api/requirements.txt` with versions pinned to the local ones; copy `engine.py`, `api/`; `CMD uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8080}`) and `.dockerignore` (web, landing, node_modules, build, dist, *.db, *.exe). Verify: Cloud Build builds the image in `make deploy-api` and `curl -s <run.app URL>/livez` answers 200 (local Docker daemon is off on this machine).
 
 ## 2. Web
 
