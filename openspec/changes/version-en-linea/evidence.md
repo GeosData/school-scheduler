@@ -45,3 +45,4 @@
 
 - checks: 62e03693 · engine-tests ok, web-build ok · ok exit 0 en 13.2 s · run
 - review: 62e0369 · solution-reviewer (cierre sobre e58dcf5 + 62e0369) · ok, sin graves, control 15/15; acepta 1 · arreglo de moveClass, bug previo necesario; acepta 3 · defaults muertos en api/main.py:58; acepta 5 · nombres de pruebas en español; acepta 6 · XFF real y memoria solo se miden en el dominio, se comprueban en accept; acepta 14 · commits ya publicados que mezclan arreglos; 7 no aplica, sin migración. Bugs menores aparte: copia vieja con dos daños y sin cuota, dos btn-primary juntos
+- deploy: 9c71d7a · make deploy-api (revisión 00002-2dl) + make deploy-web a Pages school-scheduler (school-scheduler-4f4.pages.dev) · ok run.app /livez 200 y 400 con claves faltantes; pages.dev 200; dominios creados (CNAME api→ghs DNS-only + domain mapping; CNAME web→school-scheduler-4f4.pages.dev proxied + dominio Pages), certificados en emisión
