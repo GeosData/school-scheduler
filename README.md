@@ -29,7 +29,9 @@ Import Excel de docentes/cargas, ajuste manual del horario, más soft con peso, 
 ```bash
 pip install pyinstaller
 cd web && npm run build && cd ..
-pyinstaller --noconfirm --onefile --name Horarios-Escolar   --add-data "web/dist;web/dist" --add-data "config.example.json;."   --collect-all ortools --collect-all uvicorn --collect-all fastapi --collect-all starlette app.py
+pyinstaller --noconfirm --onefile --name Horarios-Escolar   --add-data "web/dist;web/dist" --add-data "config.example.json;." --add-data "example.workspace.json;."   --collect-all ortools --collect-all uvicorn --collect-all fastapi --collect-all starlette app.py
 ```
+
+Si al final falla `set_exe_build_timestamp` (OSError 22, visto con PyInstaller 6.22.1 el 2026-12-23), el .exe ya quedó completo y funciona: ese paso solo cambia la fecha interna.
 
 Resultado: `dist/Horarios-Escolar.exe` (~74 MB). Doble clic: levanta el server en localhost y abre el navegador. **No necesita Python instalado ni internet** — el intérprete y OR-Tools van dentro del .exe. `app.py` es el punto de entrada (rutas via `sys._MEIPASS`).
