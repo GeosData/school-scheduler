@@ -1,0 +1,161 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+let storage;
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.useFakeTimers();
+  const values = new Map();
+  storage = {
+    getItem: vi.fn((key) => values.has(key) ? values.get(key) : null),
+    setItem: vi.fn((key, value) => values.set(key, String(value))),
+    removeItem: vi.fn((key) => values.delete(key)),
+  };
+  vi.stubGlobal("localStorage", storage);
+  vi.stubGlobal("fetch", vi.fn());
+});
+
+afterEach(() => {
+  vi.clearAllTimers();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+async function store(online) {
+  vi.stubEnv("VITE_ONLINE", online ? "1" : "0");
+  const { useStore, ONLINE } = await import("./store.js");
+  expect(ONLINE).toBe(online);
+  return useStore;
+}
+
+const response = (status, data) => ({ ok: status >= 200 && status < 300, status, json: async () => data });
+
+describe("workspace", () => {
+  it("saves and loads an online workspace", async () => {
+    const s = await store(true);
+    s.setState({ hydrated: true, groups: ["A"] });
+    await s.getState().saveWorkspace();
+    expect(JSON.parse(storage.getItem("hs_workspace")).data.n1.groups).toEqual(["A"]);
+    s.setState({ groups: [] });
+    expect(await s.getState().loadWorkspace()).toBe(true);
+    expect(s.getState().groups).toEqual(["A"]);
+  });
+
+  it.each(["{bad", "", JSON.stringify({ levels: [], data: {} })])("preserves invalid online data %j", async (raw) => {
+    const s = await store(true);
+    storage.setItem("hs_workspace", raw);
+    expect(await s.getState().loadWorkspace()).toBe(false);
+    expect(storage.getItem("hs_workspace_corrupt")).toBe(raw);
+    expect(storage.getItem("hs_workspace")).toBeNull();
+    expect(s.getState().storageError).toMatch(/ejemplo/i);
+    expect(s.getState().loadFailed).toBe(false);
+    expect(await s.getState().loadExample()).toBe(true);
+  });
+
+  it("blocks saving if the corrupt copy cannot be written, and recovers by importing", async () => {
+    const s = await store(true);
+    storage.setItem("hs_workspace", "broken");
+    const setItem = storage.setItem.getMockImplementation();
+    storage.setItem.mockImplementation((key, value) => {
+      if (key === "hs_workspace_corrupt") throw new Error("quota");
+      return setItem(key, value);
+    });
+    expect(await s.getState().loadWorkspace()).toBe(false);
+    expect(s.getState().loadFailed).toBe(true);
+    expect(s.getState().storageError).toMatch(/abre una copia/i);
+    s.setState({ hydrated: true });
+    storage.setItem.mockClear();
+    await s.getState().saveWorkspace();
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.getItem("hs_workspace")).toBe("broken");
+    const project = s.getState().buildWorkspace();
+    expect(await s.getState().importProject({ text: async () => JSON.stringify(project) })).toBe(true);
+    expect(s.getState().loadFailed).toBe(false);
+    expect(s.getState().storageError).toBe("");
+    expect(JSON.parse(storage.getItem("hs_workspace"))).toEqual(project);
+  });
+
+  it("handles an empty online workspace", async () => {
+    const s = await store(true);
+    expect(await s.getState().loadWorkspace()).toBe(false);
+    expect(s.getState().loadFailed).toBe(false);
+    expect(s.getState().storageError).toBe("");
+  });
+
+  it("blocks exe saves after a load failure and recovers through import", async () => {
+    const s = await store(false);
+    fetch.mockResolvedValueOnce(response(500));
+    expect(await s.getState().loadWorkspace()).toBe(false);
+    expect(fetch).toHaveBeenCalledWith("/api/workspace");
+    expect(s.getState().loadFailed).toBe(true);
+    expect(s.getState().storageError).toMatch(/HTTP 500.*abre una copia guardada o recarga/i);
+    s.setState({ hydrated: true });
+    await s.getState().saveWorkspace();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    fetch.mockResolvedValueOnce(response(200));
+    const project = s.getState().buildWorkspace();
+    expect(await s.getState().importProject({ text: async () => JSON.stringify(project) })).toBe(true);
+    expect(s.getState().loadFailed).toBe(false);
+    expect(fetch.mock.calls[1][1].method).toBe("PUT");
+  });
+
+  it("reports a failed PUT and clears the error after a successful retry", async () => {
+    const s = await store(false);
+    s.setState({ hydrated: true });
+    fetch.mockResolvedValueOnce(response(500)).mockResolvedValueOnce(response(200));
+    await s.getState().saveWorkspace();
+    expect(s.getState().storageError).toMatch(/^No se pudo guardar.*HTTP 500.*Guarda una copia y recarga/);
+    expect(s.getState().lastSaved).toBeNull();
+    await s.getState().saveWorkspace();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls.every(([, options]) => options.method === "PUT")).toBe(true);
+    expect(s.getState().storageError).toBe("");
+    expect(s.getState().lastSaved).toBeTruthy();
+  });
+
+  it("reports an unexpected exe workspace format and blocks writes", async () => {
+    const s = await store(false);
+    fetch.mockResolvedValueOnce(response(200, { data: {} }));
+    expect(await s.getState().loadWorkspace()).toBe(false);
+    expect(s.getState().loadFailed).toBe(true);
+    expect(s.getState().storageError).toMatch(/formato de proyecto inválido.*recarga/i);
+    s.setState({ hydrated: true });
+    await s.getState().saveWorkspace();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("solve and example", () => {
+  it("preserves the previous result on LIMIT", async () => {
+    const s = await store(true);
+    const previous = { status: "OPTIMAL" };
+    s.setState({ result: previous });
+    fetch.mockResolvedValueOnce(response(200, { status: "LIMIT", message: "x" }));
+    await s.getState().solve();
+    expect(fetch.mock.calls[0][0]).toBe("/api/solve");
+    expect(s.getState().error).toBe("x");
+    expect(s.getState().result).toBe(previous);
+    expect(s.getState().solving).toBe(false);
+  });
+
+  it("clears the previous result and reports INVALID problems", async () => {
+    const s = await store(true);
+    s.setState({ result: { status: "OPTIMAL" } });
+    fetch.mockResolvedValueOnce(response(200, { status: "INVALID", message: "Datos inválidos", problems: ["grupo ausente"] }));
+    await s.getState().solve();
+    expect(s.getState().result).toBeNull();
+    expect(s.getState().error).toContain("grupo ausente");
+    expect(s.getState().error).toContain("Datos inválidos");
+    expect(s.getState().solving).toBe(false);
+  });
+
+  it("loads the bundled example without a network", async () => {
+    const s = await store(true);
+    fetch.mockRejectedValue(new Error("offline"));
+    expect(await s.getState().loadExample()).toBe(true);
+    expect(s.getState().levels.length).toBeGreaterThan(0);
+    expect(s.getState().tasks.length).toBeGreaterThan(0);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
