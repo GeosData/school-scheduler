@@ -6,8 +6,8 @@
 
 ## 2. Web
 
-- [ ] 2.1 `web/src/store.js` and `web/src/App.jsx` as design.md «Web» (API prefix, bundled example, localStorage in ONLINE, `r.ok` check, LIMIT branch, network message, report `m=`, APP_VERSION 1.0.2; `app.py:18` too). Verify: `cd web && npm run build` and `VITE_ONLINE=1 VITE_API_URL=https://school-scheduler-api.geosdata.com npx vite build --outDir dist-online`; then `grep -c "hs_workspace" web/dist-online/assets/*.js` > 0 and `grep -c "school-scheduler-api" web/dist/assets/*.js` = 0.
-- [ ] 2.2 `web/src/sections.jsx:50` and `web/src/Tutorial.jsx:7` texts by mode as design.md. Verify: both builds; `grep -c "sin instalar nada" web/dist-online/assets/*.js` > 0 and = 0 in `web/dist`.
+- [x] 2.1 `web/src/store.js` and `web/src/App.jsx` as design.md «Web» (API prefix, bundled example, localStorage in ONLINE, `r.ok` check, LIMIT branch, network message, report `m=`, APP_VERSION 1.0.2; `app.py:18` too). Verify: `cd web && npm run build` and `VITE_ONLINE=1 VITE_API_URL=https://school-scheduler-api.geosdata.com npx vite build --outDir dist-online`; then `grep -c "hs_workspace" web/dist-online/assets/*.js` > 0 and `grep -c "school-scheduler-api" web/dist/assets/*.js` = 0.
+- [x] 2.2 `web/src/sections.jsx:50` and `web/src/Tutorial.jsx:7` texts by mode as design.md. Verify: both builds; `grep -c "sin instalar nada" web/dist-online/assets/*.js` > 0 and = 0 in `web/dist`.
 
 ## 3. Landing
 
