@@ -1,0 +1,11 @@
+web
+landing
+node_modules
+build
+dist
+*.db
+*.exe
+.git
+openspec
+*.json
+!example.workspace.json

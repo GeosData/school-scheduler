@@ -10,6 +10,7 @@ export const product = {
   description:
     'Programa gratis para armar el horario de tu colegio sin choques y sin pelear con Excel. Funciona sin internet, sin instalar nada. Preescolar, primaria y secundaria según el MEN. Exporta a imagen e imprime.',
 
+  onlineUrl: 'https://school-scheduler.geosdata.com',
   downloadUrl: '/descargar', // redirige (public/_redirects) al .exe de la release
   reportUrl: '/reportar',
   exeSize: '~80 MB',

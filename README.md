@@ -7,11 +7,13 @@ App config-driven para armar horarios de colegio sin choques. Todo (rejilla, mat
 ```bash
 pip install -r api/requirements.txt
 cd web && npm install && npm run build && cd ..
-python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
 # abrir http://127.0.0.1:8000
 ```
 
-Dev con recarga: `cd web && npm run dev` (proxy a FastAPI en 8000).
+Dev con recarga: `cd web && npm run dev` (proxy a FastAPI en 8000). El servidor local conserva `/api/workspace`.
+
+Para probar la versión en línea, ejecuta `python -m uvicorn api.main:app --port 8000` y, en otra terminal, `cd web && VITE_ONLINE=1 npm run dev`.
 
 ## Piezas
 - `engine.py` — motor OR-Tools CP-SAT (config → horario). Restricciones duras: choques docente/grupo/salón, disponibilidad y tope de horario, intensidad, salón por tipo permitido, bloques que no cruzan descanso. Blandas: no repetir materia el mismo día, minimizar huecos.
