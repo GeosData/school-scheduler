@@ -131,7 +131,7 @@ export const useStore = create((set, get) => ({
     get().pushToast("Copia descargada", "ok");
   },
   exportDamagedCopy: () => {
-    const raw = localStorage.getItem("hs_workspace_corrupt");
+    const raw = localStorage.getItem("hs_workspace_corrupt") ?? (get().loadFailed ? localStorage.getItem("hs_workspace") : null);
     if (raw === null) { get().pushToast("No se encontró la copia dañada", "error"); return; }
     const blob = new Blob([raw], { type: "application/json" });
     const a = document.createElement("a");

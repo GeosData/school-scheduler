@@ -47,7 +47,7 @@ export default function App() {
       }
     })();
   }, []);
-  const hasDamaged = typeof localStorage !== "undefined" && localStorage.getItem("hs_workspace_corrupt") !== null;
+  const hasDamaged = typeof localStorage !== "undefined" && (localStorage.getItem("hs_workspace_corrupt") !== null || (loadFailed && localStorage.getItem("hs_workspace") !== null));
   const Active = SECTIONS[view];
   const idx = ORDER.indexOf(view);
   const next = idx >= 0 && idx < ORDER.length - 1 ? ORDER[idx + 1] : null;
