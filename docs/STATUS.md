@@ -21,9 +21,10 @@ Protocolo: `docs/status-protocol.md` del vault. Origen: triage de proyectos `F:\
 - verify: `make fronts` en F:\internal\consoles\internal-console muestra visitantes para school-scheduler en vez de "sin medir"
 
 ## T-003 · Validar bloques y no solo horas antes de generar
-- status: open
+- status: done
 - owner: claude
-- verified: 2026-12-18
-- evidence: `validate()` acepta un docente con 20 h en 20 espacios al que no le caben sus bloques dobles, y con límite corto el motor responde «vuelve a generar» (docs/medicion-2026-12-18.md)
-- plan: en `validate()`, por docente, comparar los bloques que necesita con los que caben por segmento entre descansos; agregar la config grande como prueba de regresión
+- verified: 2026-12-23
+- pedido: Josse 2026-12-23: «entonces genera un plan y procede» (paso 1 del plan: arreglar T-003)
+- sesion: claude 845529f8
+- evidence: 6f46403 y bfcd23f en la rama fix/t003-validar-bloques: `validate()` cuenta por docente y por largo de bloque los huecos entre descansos dentro de su tope; config.big.json ahora nombra a Mat-3 y Mat-4 (8 bloques de 2, caben 5), config.example.json sigue sin problemas; pytest test_engine.py 9 de 9 (2 pruebas nuevas, la de rechazo vista fallar antes). Revisión independiente codex: condición necesaria confirmada, mensaje corregido. Sin despliegue: el motor aún no corre en ningún servidor.
 - verify: `python -c "import json,engine;print(engine.validate(json.load(open('config.big.json',encoding='utf-8'))))"` nombra a Mat-3 y Mat-4
