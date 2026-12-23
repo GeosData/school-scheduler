@@ -293,3 +293,45 @@ describe("solve and example", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+describe("renombrar referencias", () => {
+  const base = () => ({
+    teachers: [{ name: "Mat-1" }, { name: "Mat-2" }],
+    subjects: [{ name: "Fisica", allowedRoomTypes: [] }],
+    groups: ["6-1", "7-1"],
+    tasks: [
+      { teacher: "Mat-1", subject: "Fisica", group: "6-1", weekly: 3 },
+      { teacher: "Mat-2", subject: "Fisica", group: "7-1", weekly: 3 },
+    ],
+  });
+
+  it("renombrar un docente, una materia o un grupo actualiza sus cargas", async () => {
+    const s = await store(true);
+    s.setState(base());
+    s.getState().renameIn("teachers", 0, "Ana");
+    s.getState().renameIn("subjects", 0, "Física");
+    s.getState().renameIn("groups", 0, "6-A");
+    const { tasks, teachers, groups } = s.getState();
+    expect(teachers[0].name).toBe("Ana");
+    expect(groups[0]).toBe("6-A");
+    expect(tasks[0]).toMatchObject({ teacher: "Ana", subject: "Física", group: "6-A" });
+    expect(tasks[1]).toMatchObject({ teacher: "Mat-2", subject: "Física", group: "7-1" });
+  });
+
+  it("no mezcla cargas si el nombre nuevo ya existe o queda vacío", async () => {
+    const s = await store(true);
+    s.setState(base());
+    s.getState().renameIn("teachers", 0, "Mat-2");
+    expect(s.getState().tasks[0].teacher).toBe("Mat-1");
+    s.getState().renameIn("teachers", 0, "");
+    expect(s.getState().tasks[0].teacher).toBe("Mat-1");
+  });
+
+  it("el chequeo previo marca cargas con nombres que no existen", async () => {
+    const s = await store(true);
+    s.setState({ ...base(), teachers: [{ name: "Mat-2" }] });
+    const pf = s.getState().preflight();
+    expect(pf.orphans).toEqual([{ teacher: "Mat-1", subject: "Fisica", group: "6-1", missing: ["docente «Mat-1»"] }]);
+    expect(pf.errors).toBeGreaterThan(0);
+  });
+});

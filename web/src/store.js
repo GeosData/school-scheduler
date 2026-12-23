@@ -180,6 +180,16 @@ export const useStore = create((set, get) => ({
   setView: (view) => set({ view }),
   setGrid: (patch) => set((s) => ({ grid: { ...s.grid, ...patch } })),
   set2: (key, value) => set({ [key]: value }),
+  renameIn: (list, i, name) => set((s) => {
+    const field = { teachers: "teacher", subjects: "subject", groups: "group" }[list];
+    const nameOf = (x) => (list === "groups" ? x : x.name);
+    const items = s[list];
+    const old = nameOf(items[i]);
+    const taken = (n) => items.some((x, j) => j !== i && nameOf(x) === n);
+    const next = items.map((x, j) => (j === i ? (list === "groups" ? name : { ...x, name }) : x));
+    if (!old || !name || taken(old) || taken(name)) return { [list]: next };
+    return { [list]: next, tasks: s.tasks.map((t) => (t[field] === old ? { ...t, [field]: name } : t)) };
+  }),
   setRule: (name, patch) => set((s) => ({ rules: { ...s.rules, [name]: { ...s.rules[name], ...patch } } })),
 
   toggleBreak: (p) => set((s) => {
@@ -243,8 +253,13 @@ export const useStore = create((set, get) => ({
       const load = loadByTeacher[t.name] || 0;
       return { name: t.name, load, cap, over: load > cap };
     });
-    return { slots, days, P, allowFree, groups, teachers,
-      errors: groups.filter((g) => g.level === "error").length + teachers.filter((t) => t.over).length };
+    const known = { teacher: new Set(s.teachers.map((t) => t.name)), subject: new Set(s.subjects.map((x) => x.name)), group: new Set(s.groups) };
+    const label = { teacher: "docente", subject: "materia", group: "grupo" };
+    const orphans = s.tasks.map((t) => ({ teacher: t.teacher, subject: t.subject, group: t.group,
+      missing: ["teacher", "subject", "group"].filter((k) => t[k] && !known[k].has(t[k])).map((k) => `${label[k]} «${t[k]}»`) }))
+      .filter((o) => o.missing.length);
+    return { slots, days, P, allowFree, groups, teachers, orphans,
+      errors: groups.filter((g) => g.level === "error").length + teachers.filter((t) => t.over).length + orphans.length };
   },
 
   async solve(timeLimit = 30, _retried = false) {
