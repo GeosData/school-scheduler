@@ -89,3 +89,12 @@ Protocolo: `docs/status-protocol.md` del vault. Origen: triage de proyectos `F:\
 - evidence: 0cbb2e3 en main: renombrar un docente, una materia o un grupo actualiza sus cargas (sin mezclar si el nombre nuevo ya existe o queda vacío), y Generar bloquea y lista las cargas que usan un nombre que ya no existe. vitest 50 de 50 (3 pruebas nuevas, vistas fallar antes). Desplegado con make deploy-web (36cf03ec) y comprobado en school-scheduler.geosdata.com: renombrar Mat-1 a «Ana Mat» deja sus cargas en «Ana Mat» y el horario sale Óptimo en 16,6 s, sin errores de consola. 9456edd: el cambio a las cargas se aplica al salir del campo (onBlur/Enter, contra el nombre que tenía al enfocar), porque al aplicarlo con cada tecla borrar el nombre entero o pasar por un nombre existente (Mat-2 → Mat-10 pasa por Mat-1) dejaba cargas huérfanas; 4 pruebas nuevas vistas fallar, vitest 52/52; desplegado (22ee7c06) y comprobado tecleando en el dominio. El .exe recibe el arreglo en la próxima release (comparte la web). Fuera de alcance: renombrar un tipo de salón no actualiza allowedRoomTypes de las materias.
 - antes: validación de version-en-linea: tras renombrar Mat-1 en Docentes, Generar dice «Todos caben» y el solve responde que una carga usa «Mat-1», que no está en Docentes. No se comprobó si el .exe hace lo mismo (comparte la web)
 - verify: renombrar un docente actualiza sus cargas, o el chequeo previo a Generar lo avisa
+
+## T-012 · Enlace a la guía de uso en el pie de la landing
+- status: done
+- owner: claude
+- verified: 2026-12-26
+- pedido: «procede con todo» (Josse, 2026-12-26), a la lista de pendientes de la sesión
+- sesion: claude 4b4a23d4
+- evidence: `36f0b56`, Pages `1a652d50`; el pie en vivo enlaza `docs.geosdata.com/w/horarios/empezar`, página que existe en el espacio, y `/descargar` sigue respondiendo 302.
+- verify: `curl -s https://horarios-escolares.geosdata.com/` contiene `docs.geosdata.com/w/horarios/empezar`
