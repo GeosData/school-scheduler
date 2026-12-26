@@ -13,6 +13,7 @@ export const product = {
   onlineUrl: 'https://school-scheduler.geosdata.com',
   downloadUrl: '/descargar', // redirige (public/_redirects) al .exe de la release
   reportUrl: '/reportar',
+  guideUrl: 'https://docs.geosdata.com/w/horarios/empezar',
   exeSize: '~110 MB',
 
   brand: 'Geosdata',
